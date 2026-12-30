@@ -6,8 +6,8 @@ extension Battery {
     var status: String {
         if percent == 100 { return "Full" }
         switch charging {
-        case true: return "Charging"
-        case false: return "On battery"
+        case .some(true): return "Charging"
+        case .some(false): return "On battery"
         case nil: return "Charge state unknown"
         }
     }
@@ -131,9 +131,7 @@ struct SettingsView: View {
                 Toggle("Show battery percentage in menu bar", isOn: $preferences.showPercent)
                 Toggle(
                     "Open at login",
-                    isOn: Binding(
-                        get: { [.enabled, .requiresApproval].contains(preferences.loginStatus) },
-                        set: preferences.changeLogin))
+                    isOn: $preferences.opensAtLogin)
                 if preferences.loginStatus == .requiresApproval {
                     Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
                 }
@@ -155,8 +153,7 @@ struct SettingsView: View {
             Section {
                 Toggle(
                     "Notify me when the battery is low",
-                    isOn: Binding(
-                        get: { preferences.alertsEnabled }, set: preferences.changeAlerts)
+                    isOn: $preferences.wantsAlerts
                 )
                 .disabled(preferences.requesting || preferences.denied)
                 if preferences.denied {
@@ -188,10 +185,7 @@ struct SettingsView: View {
         }
         .alert(
             "ViperBar",
-            isPresented: Binding(
-                get: { preferences.errorMessage != nil },
-                set: { if !$0 { preferences.errorMessage = nil } }
-            )
+            isPresented: $preferences.hasError
         ) {
             Button("OK") { preferences.errorMessage = nil }
         } message: {

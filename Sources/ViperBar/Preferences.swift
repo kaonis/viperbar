@@ -66,14 +66,29 @@ final class Preferences: ObservableObject {
         }
     }
 
-    func changeLogin(_ enabled: Bool) {
+    var opensAtLogin: Bool {
+        get { [.enabled, .requiresApproval].contains(loginStatus) }
+        set { changeLogin(newValue) }
+    }
+
+    var wantsAlerts: Bool {
+        get { alertsEnabled }
+        set { changeAlerts(newValue) }
+    }
+
+    var hasError: Bool {
+        get { errorMessage != nil }
+        set { if !newValue { errorMessage = nil } }
+    }
+
+    private func changeLogin(_ enabled: Bool) {
         do {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
         } catch { errorMessage = error.localizedDescription }
         loginStatus = SMAppService.mainApp.status
     }
 
-    func changeAlerts(_ enabled: Bool) {
+    private func changeAlerts(_ enabled: Bool) {
         guard enabled else {
             alertsEnabled = false
             gate = AlertGate()

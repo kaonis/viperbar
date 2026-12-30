@@ -32,9 +32,9 @@ case .success(let reading):
     } else {
         let status =
             switch reading.charging {
-            case true: "Charging"
-            case false: "Not charging"
-            case nil: "Charge status unknown"
+            case .some(true): "Charging"
+            case .some(false): "Not charging"
+            case .none: "Charge status unknown"
             }
         print(
             "Razer Viper V4 Pro  \(reading.percent)%  (\(reading.rawLevel)/255)  \(status)  ·  \(reading.connection.rawValue)"
