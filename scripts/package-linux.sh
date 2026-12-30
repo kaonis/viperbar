@@ -40,7 +40,10 @@ if grep -Eq 'INTERP|NEEDED' "$stage/elf"; then
 fi
 version=$(awk -F'"' '/static let current/ {print $2}' Sources/ViperCore/Version.swift)
 test "$("$cli" --version)" = "viper-battery $version"
-"$cli" --help | grep -q 'Usage: viper-battery'
+# Let the CLI finish before matching. An early grep -q exit can cause SIGPIPE under pipefail.
+"$cli" --help > "$stage/help"
+grep -q 'Usage: viper-battery' "$stage/help"
+grep -q 'wireless receiver' "$stage/help"
 check_failure() {
     local expected="$1" message="$2" rc=0
     shift 2
