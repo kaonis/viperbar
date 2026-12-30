@@ -32,7 +32,7 @@ See your Razer Viper V4 Pro’s battery level and charging status in the macOS m
 
 Both Mac downloads run on Apple Silicon and Intel with macOS 13+. They’re **ad hoc signed and not notarized by Apple**. [Verify a download](docs/mac.md#verify-a-download) or [build from source](docs/mac.md#build-from-source).
 
-**Prefer Terminal?** Run `./viper-battery --json` for [a single reading](docs/cli.md). On Linux or a Steam Deck in Desktop Mode, [try the preview](docs/linux.md) and tell us how it goes.
+**Prefer Terminal?** Run `./viper-battery --json` for [one reading](docs/cli.md) or `--help` for options. On Linux or a Steam Deck in Desktop Mode, [try the preview](docs/linux.md) and tell us how it goes.
 
 ## Easy on your MacBook
 

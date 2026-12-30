@@ -18,7 +18,26 @@ func fail(_ message: String, code: Int32) -> Never {
     exit(code)
 }
 
-let arguments = Array(CommandLine.arguments.dropFirst())
+private func commandArguments() -> [String] {
+    let argv = CommandLine.arguments
+    #if canImport(Musl)
+        // Swift can return an empty argv when /proc/self/maps is restricted.
+        // Keep --help and bad options from falling through to a hardware read.
+        if argv.isEmpty {
+            let path = URL(fileURLWithPath: "/proc/self/cmdline")
+            guard let raw = try? String(contentsOf: path, encoding: .utf8),
+                raw.first != "\0", raw.last == "\0"
+            else {
+                fail("viper-battery: Cannot read the command line. Check access to /proc.", code: 64)
+            }
+            return raw.dropLast().split(separator: "\0", omittingEmptySubsequences: false)
+                .dropFirst().map(String.init)
+        }
+    #endif
+    return Array(argv.dropFirst())
+}
+
+let arguments = commandArguments()
 let usage = """
     Usage: viper-battery [--json | --help | --version]
     Read the battery level of a supported mouse over USB or its wireless receiver.

@@ -17,10 +17,10 @@ The CLI reads once and exits. `charging` is `null` if only the battery query suc
 | 0 | Reading, help or version printed |
 | 1 | Mouse asleep, busy, unavailable, access denied or invalid response |
 | 2 | Neither a cable nor a receiver detected |
-| 64 | Unsupported arguments |
+| 64 | Unsupported arguments or unreadable command line |
 
 `rawLevel` ranges from 0 to 255. `percent` is rounded to the nearest integer. `connection` is `wired` or `wireless`. A working cable takes priority over a receiver.
 
-For help use `./viper-battery --help` or `-h`. For the version use `./viper-battery --version`.
+Use `./viper-battery --help` or `-h` for help and `./viper-battery --version` for the version. These commands skip USB discovery.
 
 [Verify a Mac download](mac.md#verify-a-download) · [Linux device access](linux.md#if-usb-access-is-denied) · [Back to ViperBar](../README.md)
