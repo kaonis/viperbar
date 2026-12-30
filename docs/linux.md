@@ -29,7 +29,9 @@ Run `./viper-battery` from the extracted directory for text output. The CLI repo
 | 0 | Reading, help or version | Compare a reading with a trusted source |
 | 1 | Busy, sleeping, denied, unavailable or invalid reply | Check stderr, wake the mouse and retry once |
 | 2 | No supported endpoint visible | Check USB routing and the cable or receiver |
-| 64 | Unsupported arguments | Run `./viper-battery --help` |
+| 64 | Invalid or unavailable arguments | Check the options with `./viper-battery --help` |
+
+If a restricted shell reports “Cannot read the command line”, try a regular desktop terminal. The static build needs access to its own process information under `/proc`. It exits before USB discovery if it can't tell which command you ran.
 
 ## If USB access is denied
 
