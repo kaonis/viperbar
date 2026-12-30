@@ -1,8 +1,20 @@
-import Foundation
 import ViperCore
 
+// The static Linux build only needs the JSON encoder. Avoid linking the full Foundation runtime.
+#if canImport(Musl)
+    import FoundationEssentials
+    import Musl
+#else
+    import Foundation
+#endif
+
 func fail(_ message: String, code: Int32) -> Never {
-    FileHandle.standardError.write(Data((message + "\n").utf8))
+    #if canImport(Musl)
+        let bytes = Array((message + "\n").utf8)
+        _ = write(STDERR_FILENO, bytes, bytes.count)
+    #else
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+    #endif
     exit(code)
 }
 

@@ -1,3 +1,4 @@
+#ifdef __APPLE__
 // The IOKit plug-in interface uses C macros and COM-style function tables.
 // No exclusive open, interface claim, configuration change or HID input tap.
 #include "USBTransport.h"
@@ -58,3 +59,4 @@ int viper_exchange(ViperUSB *usb, uint8_t interface_number, uint8_t report_id,
     if (delay_ms) usleep((useconds_t)delay_ms * 1000);
     return transfer(usb->device, 0xa1, 1, interface_number, report_id, reply, reply_length);
 }
+#endif

@@ -1,0 +1,4 @@
+# Optional. Grant the active local seat access only to the Viper V4 Pro feature interface.
+# idVendor/idProduct belong to the USB device. usb_id resolves its nearest interface.
+ACTION=="add|change", SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ATTRS{idVendor}=="1532", ATTRS{idProduct}=="00e5|00e6", IMPORT{builtin}="usb_id"
+ACTION=="add|change", SUBSYSTEM=="hidraw", KERNEL=="hidraw*", ENV{ID_USB_VENDOR_ID}=="1532", ENV{ID_USB_MODEL_ID}=="00e5|00e6", ENV{ID_USB_INTERFACE_NUM}=="03", TAG+="uaccess"

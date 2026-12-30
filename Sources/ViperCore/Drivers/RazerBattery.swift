@@ -1,5 +1,3 @@
-import Foundation
-
 // Viper V4 Pro HID feature reports. Keep the protocol surface restricted to
 // these two queries. A receiver can stay attached while the mouse is off.
 enum RazerQuery: UInt8 {

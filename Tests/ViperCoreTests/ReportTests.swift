@@ -8,9 +8,11 @@ private func packet(_ prefix: [UInt8], _ checksum: UInt8) -> [UInt8] {
     prefix + [UInt8](repeating: 0, count: 88 - prefix.count) + [checksum, 0]
 }
 
-private let level = packet([2, 31, 0, 0, 0, 2, 7, 128, 0, 100], 0xE1)
-private let unplugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 0], 0x81)
-private let plugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 1], 0x80)
+enum ViperFixture {
+    static let level = packet([2, 31, 0, 0, 0, 2, 7, 128, 0, 100], 0xE1)
+    static let unplugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 0], 0x81)
+    static let plugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 1], 0x80)
+}
 
 private func viper(_ link: Connection, _ channel: ScriptedChannel) throws -> Battery {
     let candidate = try #require(
@@ -26,7 +28,7 @@ private func viper(_ link: Connection, _ channel: ScriptedChannel) throws -> Bat
 }
 
 @Test func wiredCharging() throws {
-    let channel = ScriptedChannel([level, plugged])
+    let channel = ScriptedChannel([ViperFixture.level, ViperFixture.plugged])
     let sample = try viper(.wired, channel)
     #expect(sample.charging == true)
     #expect(sample.percent == 39)
@@ -36,9 +38,9 @@ private func viper(_ link: Connection, _ channel: ScriptedChannel) throws -> Bat
 }
 
 @Test func wirelessBusyOnceThenReady() throws {
-    var busy = level
+    var busy = ViperFixture.level
     busy[0] = 1
-    let channel = ScriptedChannel([busy, level, unplugged])
+    let channel = ScriptedChannel([busy, ViperFixture.level, ViperFixture.unplugged])
     let sample = try viper(.wireless, channel)
     #expect(channel.calls.map { $0.query?[7] } == [128, 128, 132])
     #expect(sample.charging == false)
@@ -46,21 +48,21 @@ private func viper(_ link: Connection, _ channel: ScriptedChannel) throws -> Bat
 }
 
 @Test func busyIsBounded() {
-    var busy = level
+    var busy = ViperFixture.level
     busy[0] = 1
-    let channel = ScriptedChannel([busy, busy, level])
+    let channel = ScriptedChannel([busy, busy, ViperFixture.level])
     #expect(throws: ReadError.busy) { try viper(.wireless, channel) }
     #expect(channel.calls.count == 2)
 }
 
 @Test func sleepingMouseCannotBecomeZeroPercent() {
-    var timeout = level
+    var timeout = ViperFixture.level
     timeout[0] = 4
     #expect(throws: ReadError.linkDown) { try viper(.wireless, ScriptedChannel([timeout])) }
 }
 
 @Test func partialResponseKeepsLevelWithoutGuessingChargingState() throws {
-    let sample = try viper(.wired, ScriptedChannel([level]))
+    let sample = try viper(.wired, ScriptedChannel([ViperFixture.level]))
     #expect(sample.rawLevel == 100)
     #expect(sample.charging == nil)
     let json = try #require(
@@ -71,12 +73,14 @@ private func viper(_ link: Connection, _ channel: ScriptedChannel) throws -> Bat
 }
 
 @Test func rejectWrongCommandEvenWithValidChecksum() {
-    #expect(throws: ReadError.invalidReply) { try RazerQuery.level.decode(plugged, transaction: 31) }
+    #expect(throws: ReadError.invalidReply) {
+        try RazerQuery.level.decode(ViperFixture.plugged, transaction: 31)
+    }
 }
 
 @Test(arguments: [0, 1, 2, 5, 6, 7, 9, 40, 88])
 func rejectCorruptFrames(index: Int) {
-    var bytes = level
+    var bytes = ViperFixture.level
     bytes[index] ^= 0x40
     #expect(throws: ReadError.invalidReply) { try RazerQuery.level.decode(bytes, transaction: 31) }
 }

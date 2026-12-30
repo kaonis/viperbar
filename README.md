@@ -16,10 +16,15 @@ A lightweight macOS menu bar app and CLI for the Razer Viper V4 Pro.</p>
 
 <p align="center">
   <a href="https://github.com/kaonis/viperbar/releases/latest/download/ViperBar-universal.zip"><strong>Download the Mac app ↓</strong></a>
-  · <a href="https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip"><strong>Download the CLI ↓</strong></a>
+  · <a href="https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip"><strong>Mac CLI ↓</strong></a>
   · <a href="https://github.com/kaonis/viperbar/releases/latest">Release notes</a>
   · <a href="#bring-your-mouse">Add a mouse</a>
   · <a href="#support-the-project">Sponsor</a>
+</p>
+
+<p align="center">
+  <a href="docs/linux.md"><img src="https://img.shields.io/badge/Linux_CLI-preview-276a76?style=flat-square&logo=linux&logoColor=white" alt="Linux CLI preview"></a><br>
+  <a href="docs/linux.md">Test the standalone CLI on Linux or SteamOS Desktop Mode</a> · x86-64 and ARM64
 </p>
 
 <p align="center"><img src="docs/states.png" width="642" alt="Menu bar symbols for wireless, wired, charging, full, low battery and offline"></p>
@@ -79,7 +84,7 @@ Reopen the running app in Finder to show Settings. **Open at login** and **notif
 
 | Model | Cable | Receiver | Verification |
 | --- | --- | --- | --- |
-| Razer Viper V4 Pro | USB `1532:00E5` | HyperSpeed `1532:00E6` | Tested on hardware |
+| Razer Viper V4 Pro | USB `1532:00E5` | HyperSpeed `1532:00E6` | Both tested on macOS. [Linux testing needed](docs/linux.md#help-verify-hardware) |
 
 **Got a different wireless mouse?** We welcome other Razer models and other brands. Each device needs its own verified USB IDs and battery protocol. Bluetooth-only models need another transport. The table above lists what works today.
 
@@ -100,7 +105,7 @@ You can also star the repo, share it with a teammate, or [test a mouse](#bring-y
 
 ## Command line
 
-Extract the [CLI ZIP](https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip). Run `./viper-battery` in the extracted folder or move it to a directory on your `PATH`.
+Extract the [macOS CLI ZIP](https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip) or follow the [Linux and SteamOS preview instructions](docs/linux.md). Run `./viper-battery` in the extracted folder or move it to a directory on your `PATH`.
 
 ```console
 $ viper-battery
@@ -115,13 +120,13 @@ The CLI reads once and exits. `charging` is `null` if only the battery query suc
 | Exit | Meaning |
 | ---: | --- |
 | 0 | Reading, help or version printed |
-| 1 | Mouse asleep, busy, unavailable or invalid response |
+| 1 | Mouse asleep, busy, unavailable, access denied or invalid response |
 | 2 | Neither a cable nor a receiver detected |
 | 64 | Unsupported arguments |
 
 ## Build from source
 
-Use a recent Xcode with Swift 6. The package has no external dependencies.
+On macOS, use a recent Xcode with Swift 6. The package has no external dependencies. For Linux, see [build and test](docs/linux.md#build-and-test).
 
 ```sh
 git clone https://github.com/kaonis/viperbar.git
@@ -137,7 +142,7 @@ The build produces a complete app bundle, CLI, two Universal 2 ZIPs and checksum
 
 ## Privacy
 
-The app and CLI read battery information locally using IOKit. No Synapse, Razer account, telemetry, Homebrew runtime or network connection is required. ViperBar never reads mouse motion or keystrokes. The GitHub menu item opens the project in your browser.
+Battery reads are local, using IOKit on macOS and hidraw on Linux. No Synapse, Razer account, telemetry, Homebrew runtime or network connection is required. ViperBar never reads mouse motion or keystrokes. The GitHub menu item opens the project in your browser.
 
 ## Troubleshooting
 
@@ -150,6 +155,6 @@ The app and CLI read battery information locally using IOKit. No Synapse, Razer 
 
 [Architecture and power policy](docs/architecture.md) · [Contributing and hardware checks](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
-The Viper V4 Pro is the only supported model. Both wired and wireless reads were tested on physical hardware. The test suite also runs without a mouse. Thanks to the [OpenRazer community](https://github.com/openrazer/openrazer/issues/2760) for documenting the USB protocol.
+The Viper V4 Pro is the only supported model. Both connections were tested on a physical mouse under macOS. The test suite also runs without a mouse. Thanks to the [OpenRazer community](https://github.com/openrazer/openrazer/issues/2760) for documenting the USB protocol.
 
 [MIT licensed](LICENSE). ViperBar is an independent project. Razer, Viper and HyperSpeed are trademarks of their respective owners. There is no affiliation with or endorsement by Razer.

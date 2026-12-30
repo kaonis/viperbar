@@ -1,5 +1,3 @@
-import Foundation
-
 public enum Connection: String, Sendable, Codable {
     case wired, wireless
 }
@@ -35,6 +33,7 @@ public struct Battery: Equatable, Sendable, Encodable {
 public enum ReadError: Error, Sendable, Equatable, CustomStringConvertible {
     case disconnected
     case unavailable
+    case permissionDenied
     case busy
     case invalidReply
     case linkDown
@@ -43,6 +42,7 @@ public enum ReadError: Error, Sendable, Equatable, CustomStringConvertible {
         switch self {
         case .disconnected: "Connect the mouse or its receiver."
         case .unavailable: "USB unavailable. Check the connection and try again."
+        case .permissionDenied: "USB access denied. Check device permissions for the active user."
         case .busy: "The mouse is busy. Try again shortly."
         case .invalidReply: "Unexpected battery response. Try refreshing."
         case .linkDown: "Wake the mouse, then refresh."

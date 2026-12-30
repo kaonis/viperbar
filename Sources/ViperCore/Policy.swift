@@ -1,5 +1,3 @@
-import Foundation
-
 /// All durations are in seconds. Use one non-repeating timer and recompute
 /// after each reading. Nothing needs to wake a sleeping Mac.
 public struct RefreshPolicy: Sendable {
@@ -19,7 +17,7 @@ public struct RefreshPolicy: Sendable {
         self.lowPower = lowPower
     }
 
-    public func delay(after result: Result<Battery, ReadError>, failures: Int) -> TimeInterval? {
+    public func delay(after result: Result<Battery, ReadError>, failures: Int) -> Double? {
         let minutes: Int
         switch result {
         case .failure(.disconnected):
@@ -40,7 +38,7 @@ public struct RefreshPolicy: Sendable {
                 minutes = pace.rawValue
             }
         }
-        return TimeInterval(min(60, minutes * (lowPower ? 2 : 1)) * 60)
+        return Double(min(60, minutes * (lowPower ? 2 : 1)) * 60)
     }
 }
 

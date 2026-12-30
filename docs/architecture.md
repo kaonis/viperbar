@@ -1,6 +1,6 @@
 # How ViperBar works
 
-The app and CLI are separate SwiftPM executables. They share the same synchronous reader. Each sample opens a short-lived connection, reads two values and releases all USB objects. The app runs this work on a utility task. Rendering and preferences stay on the main actor.
+The macOS app and the cross-platform CLI are separate SwiftPM executables. They share the same synchronous reader. Each sample opens a short-lived connection, reads two values and releases all USB objects. The app runs this work on a utility task. Rendering and preferences stay on the main actor. The CLI has no event loop or persistent process.
 
 ## Adding another mouse
 
@@ -15,13 +15,23 @@ Each driver receives a feature channel, never a menu or timer. [Adding a mouse](
 | USB cable | 1532 | 00E5 | 3 |
 | HyperSpeed receiver | 1532 | 00E6 | 3 |
 
-Identifiers are hexadecimal. [MouseDevice](../Sources/ViperCore/Device.swift) uses an IOKit property match and tries the cable first. This tool reports one mouse. It does not collect serial numbers or inspect pointer or keyboard events.
+Identifiers are hexadecimal. [MouseDevice](../Sources/ViperCore/Device.swift) tries the cable first, then other eligible devices if discovery, opening or the query fails. The platform implements `USBDiscovery` to return only matching devices and open one scoped `FeatureChannel` at a time. This tool reports one mouse. It does not collect serial numbers or inspect pointer or keyboard events.
 
-[USBTransport](../Sources/USBTransport/USBTransport.c) bridges IOKit’s C plug-in interface. A HID Set_Report carries the query and a Get_Report returns the result. These transfers do not claim the mouse exclusively or configure it. Each transfer has a 500 ms completion timeout. A worker waits 60 ms between request and response to allow the radio to settle.
+### macOS
 
-[RazerBattery.swift](../Sources/ViperCore/Drivers/RazerBattery.swift) defines two 90-byte queries, battery level (07/80) and charging (07/84). Replies must match the transaction, command, status, payload length and checksum. The decoder retries a busy report once and interprets a link timeout separately. It rounds the device’s 0–255 reading to a percentage. Failed power reads preserve a valid level and disable alert decisions for that sample.
+[MacUSB](../Sources/ViperCore/Transports/MacUSB.swift) matches IOKit services by USB ID. [USBTransport](../Sources/USBTransport/USBTransport.c) bridges IOKit’s C plug-in interface. A HID Set_Report carries the query and a Get_Report returns the result. The request specifies the report ID in the USB control transfer and the interface in `wIndex`. These transfers do not claim the mouse exclusively or configure it. Each transfer has a 500 ms completion timeout.
 
-## Scheduling
+### Linux and SteamOS
+
+[LinuxUSB](../Sources/ViperCore/Transports/LinuxUSB.swift) takes one snapshot under `/sys/class/hidraw`. It resolves sysfs links, walks to the USB interface, and matches the interface number and USB IDs. [HIDRaw.c](../Sources/USBTransport/HIDRaw.c) checks the opened character device's major and minor numbers and verifies the USB bus and IDs through `HIDIOCGRAWINFO`. A second identity check catches reused paths before the first feature request. No kernel driver is detached. Linux controls the synchronous ioctl timeout.
+
+[HIDFeatureChannel](../Sources/ViperCore/Transports/HIDFeatureChannel.swift) adapts feature APIs with an explicit report-ID byte. The USB hidraw buffer for this model is 91 bytes. Byte zero holds the zero report ID. The remaining 90 bytes are the driver payload. The [Linux usbhid driver](https://github.com/torvalds/linux/blob/master/drivers/hid/usbhid/hid-core.c) counts the ID in the return length on both transfers. Reject a short read, a short write or a changed report ID. Other ports with the same framing can implement `HIDDevice` and reuse [the tests](../Tests/ViperCoreTests/HIDFeatureTests.swift).
+
+### Shared protocol
+
+[RazerBattery.swift](../Sources/ViperCore/Drivers/RazerBattery.swift) defines two 90-byte queries, battery level (07/80) and charging (07/84). A worker waits 60 ms after each request to allow the radio to settle. Replies must match the transaction, command, status, payload length and checksum. The decoder retries a busy report once and interprets a link timeout separately. It rounds the device’s 0–255 reading to a percentage. Failed power reads preserve a valid level and disable alert decisions for that sample.
+
+## macOS scheduling
 
 1. [USBObserver](../Sources/ViperCore/USBObserver.swift) arms arrival and termination notifications for each supported ID. The initial enumeration is drained before the first read.
 2. [Monitor](../Sources/ViperBar/Monitor.swift) invalidates any stale reading on a USB change and gives the hardware one second to settle. A new USB event restarts that delay.
@@ -34,3 +44,5 @@ The per-model alert latch survives app restarts in UserDefaults. The user can op
 ## Scope of verification
 
 The cable and receiver were tested on an Apple Silicon Mac. Both CLI slices were exercised there, including Intel under Rosetta. CI builds the two executables and verifies the extracted archives on Intel and Apple Silicon runners without a physical mouse. Unit tests cover the protocol, battery conversion, scheduling, alert hysteresis, stale results and menu click handling. Actual wakeups, Gatekeeper, login approval and notification delivery depend on the host. See the [manual checklist](../CONTRIBUTING.md).
+
+Linux tests cover synthetic sysfs trees, an isolated C ioctl test, transport framing and CLI behavior without hardware. The x86-64 and ARM64 jobs package static executables. A [real-device checklist](linux.md#help-verify-hardware) is still open for Linux and SteamOS.
