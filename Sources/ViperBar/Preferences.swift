@@ -1,0 +1,120 @@
+import AppKit
+import ServiceManagement
+import UserNotifications
+import ViperCore
+
+@MainActor
+final class Preferences: ObservableObject {
+    private let defaults = UserDefaults.standard
+    var onDisplayChange: (() -> Void)?
+    var onScheduleChange: (() -> Void)?
+    var onAlertChange: (() -> Void)?
+
+    @Published var showPercent: Bool {
+        didSet {
+            defaults.set(showPercent, forKey: "showPercent")
+            onDisplayChange?()
+        }
+    }
+    @Published var pace: RefreshPolicy.Pace {
+        didSet {
+            defaults.set(pace.rawValue, forKey: "pace")
+            onScheduleChange?()
+        }
+    }
+    @Published var threshold: Int {
+        didSet {
+            defaults.set(threshold, forKey: "threshold")
+            onAlertChange?()
+        }
+    }
+    @Published private(set) var alertsEnabled: Bool {
+        didSet {
+            defaults.set(alertsEnabled, forKey: "alerts")
+            onAlertChange?()
+        }
+    }
+    @Published private(set) var requesting = false
+    @Published private(set) var denied = false
+    @Published private(set) var loginStatus = SMAppService.mainApp.status
+    @Published var errorMessage: String?
+
+    private var gate: AlertGate
+    static let thresholds = [10, 15, 20, 25, 30]
+
+    init() {
+        defaults.register(defaults: ["showPercent": true, "threshold": 20])
+        showPercent = defaults.bool(forKey: "showPercent")
+        pace = RefreshPolicy.Pace(rawValue: defaults.integer(forKey: "pace")) ?? .relaxed
+        let saved = defaults.integer(forKey: "threshold")
+        threshold = Self.thresholds.contains(saved) ? saved : 20
+        alertsEnabled = defaults.bool(forKey: "alerts")
+        gate = AlertGate(latched: defaults.bool(forKey: "latched"))
+    }
+
+    var policy: RefreshPolicy {
+        RefreshPolicy(pace: pace, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
+    }
+
+    func syncPermissions() {
+        loginStatus = SMAppService.mainApp.status
+        guard Bundle.main.bundleIdentifier != nil else { return }
+        Task {
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            denied = settings.authorizationStatus == .denied
+            if denied && alertsEnabled { alertsEnabled = false }
+        }
+    }
+
+    func changeLogin(_ enabled: Bool) {
+        do {
+            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch { errorMessage = error.localizedDescription }
+        loginStatus = SMAppService.mainApp.status
+    }
+
+    func changeAlerts(_ enabled: Bool) {
+        guard enabled else {
+            alertsEnabled = false
+            gate = AlertGate()
+            defaults.set(false, forKey: "latched")
+            return
+        }
+        guard Bundle.main.bundleIdentifier != nil else {
+            errorMessage = "Open ViperBar.app to enable notifications."
+            return
+        }
+        requesting = true
+        Task {
+            defer { requesting = false }
+            do {
+                let allowed = try await UNUserNotificationCenter.current()
+                    .requestAuthorization(options: [.alert])
+                denied = !allowed
+                alertsEnabled = allowed
+            } catch { errorMessage = error.localizedDescription }
+        }
+    }
+
+    func considerAlert(_ reading: Battery) {
+        guard alertsEnabled, Bundle.main.bundleIdentifier != nil else { return }
+        let wasLatched = gate.latched
+        let notify = gate.shouldNotify(reading, threshold: threshold)
+        if gate.latched != wasLatched { defaults.set(gate.latched, forKey: "latched") }
+        guard notify else { return }
+
+        let content = UNMutableNotificationContent()
+        content.title = "Viper V4 Pro · \(reading.percent)% remaining"
+        content.body = "Connect the USB cable to charge your mouse."
+        let request = UNNotificationRequest(identifier: "viper.low", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request) { [weak self] error in
+            if error != nil {
+                Task { @MainActor in
+                    self?.gate = AlertGate()
+                    self?.defaults.set(false, forKey: "latched")
+                    self?.syncPermissions()
+                }
+            }
+        }
+    }
+}
