@@ -20,6 +20,7 @@ A lightweight macOS menu bar app and CLI for the Razer Viper V4 Pro.</p>
   · <a href="https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip"><strong>Download the CLI ↓</strong></a>
   · <a href="https://github.com/kaonis/viperbar/releases/latest">Release notes</a>
   · <a href="#bring-your-mouse">Add a mouse</a>
+  · <a href="#support-the-project">Sponsor</a>
 </p>
 
 <p align="center"><img src="docs/states.png" width="642" alt="Menu bar symbols for wireless, wired, charging, full, low battery and offline"></p>
@@ -90,8 +91,12 @@ Reopen the running app in Finder to show Settings. **Open at login** and **notif
 ## Support the project
 
 <!-- funding:start -->
-Star the repo, share it with a teammate, or contribute a hardware test. A verified reading from a mouse we don’t own is especially useful.
+[![Sponsor @kaonis on GitHub](https://img.shields.io/badge/Sponsor-kaonis-db61a2?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/kaonis)
 <!-- funding:end -->
+
+A one-time or monthly sponsorship helps me test more mice and receivers and keep ViperBar working across macOS releases.
+
+You can also star the repo, share it with a teammate, or [test a mouse](#bring-your-mouse).
 
 ## Command line
 
