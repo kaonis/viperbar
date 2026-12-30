@@ -92,9 +92,10 @@ Reopen the running app in Finder to show Settings. **Open at login** and **notif
 
 <!-- funding:start -->
 [![Sponsor @kaonis on GitHub](https://img.shields.io/badge/Sponsor-kaonis-db61a2?style=flat-square&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/kaonis)
+[![Support ViperBar on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_ViperBar-ff5e5b?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/harrykaonis)
 <!-- funding:end -->
 
-A one-time or monthly sponsorship helps me test more mice and receivers and keep ViperBar working across macOS releases.
+ViperBar is free and open source. Tips and sponsorships help me test more mice and receivers and keep the app and CLI working across macOS releases.
 
 You can also star the repo, share it with a teammate, or [test a mouse](#bring-your-mouse).
 
