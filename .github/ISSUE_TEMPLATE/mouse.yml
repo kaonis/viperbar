@@ -28,13 +28,14 @@ body:
     id: usb
     attributes:
       label: Vendor and product IDs
-      description: Open System Information → USB. Paste only Vendor ID and Product ID for each available connection. Mention if the receiver is shared between models.
+      description: Use System Information → USB on macOS or the relevant lsusb entry on Linux. Paste only the vendor and product IDs for each connection. Mention if the receiver is shared between models.
       placeholder: "Cable — VID 0x____, PID 0x____\nReceiver — VID 0x____, PID 0x____"
   - type: input
-    id: mac
+    id: platform
     attributes:
-      label: macOS version and CPU
-      placeholder: e.g. macOS 15, Apple Silicon
+      label: OS, version and CPU
+      description: For a Linux preview build, include the kernel version and REVISION. On Steam Deck, mention Desktop Mode and the dock if used.
+      placeholder: e.g. macOS 15 on Apple Silicon or SteamOS Desktop Mode on x86_64
   - type: textarea
     id: evidence
     attributes:

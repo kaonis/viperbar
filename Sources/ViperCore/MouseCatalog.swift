@@ -74,3 +74,11 @@ protocol FeatureChannel {
     func exchange(reportID: UInt8, query: [UInt8]?, responseSize: Int, delayMS: UInt16)
         throws(ReadError) -> [UInt8]
 }
+
+enum FeatureLimits {
+    static func validate(query: [UInt8]?, responseSize: Int, delayMS: UInt16) throws(ReadError) {
+        guard (1...1024).contains(responseSize), (query?.count ?? 0) <= 1024, delayMS <= 500 else {
+            throw .invalidReply
+        }
+    }
+}

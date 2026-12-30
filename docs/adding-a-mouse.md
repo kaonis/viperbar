@@ -4,7 +4,7 @@ You can help even if you have never written Swift. [Tell us which mouse you have
 
 ## Start with the hardware
 
-1. Open **System Information → USB** on your Mac. Select the mouse, then its receiver if available.
+1. Open **System Information → USB** on your Mac or check the matching `lsusb` entry on Linux. Select the mouse, then its receiver if available.
 2. Record the vendor ID and product ID for each connection separately. Include the exact generation and receiver type. Leave out serial numbers, location IDs, full system reports and unrelated devices.
 3. Identify an independent battery reading to compare with ViperBar. Mention whether you can test charging, unplugging and reconnecting.
 
@@ -19,7 +19,8 @@ The built-in transport covers USB cables and USB wireless receivers. A Bluetooth
 | [Catalog](../Sources/ViperCore/MouseCatalog.swift) | Identity, transport metadata, driver contracts, connection priority |
 | [Models](../Sources/ViperCore/Models) | One profile per verified mouse, one endpoint per connection |
 | [Drivers](../Sources/ViperCore/Drivers) | Build and validate battery queries, handle device-specific states |
-| [USB channel](../Sources/ViperCore/Device.swift) | Match known IDs, scope access to the selected interface and close it after a sample |
+| [USB discovery](../Sources/ViperCore/Device.swift) | Try matched endpoints in order and fall back if an attempt fails |
+| [Transport](../Sources/ViperCore/Transports) | Match known IDs, scope access to the selected interface and close it after a sample |
 | [Fixtures](../Tests/ViperCoreTests/CatalogTests.swift) | Scripted channel, catalog checks and a test-only device using an independent protocol |
 
 ### If the existing driver matches
@@ -27,6 +28,8 @@ The built-in transport covers USB cables and USB wireless receivers. A Bluetooth
 Copy [ViperV4Pro.swift](../Sources/ViperCore/Models/ViperV4Pro.swift) into a file for the new model. Change the stable ID, brand and display name. Replace each endpoint with its verified vendor, product, connection, label, interface and transaction ID. Omit untested endpoints. Register the profile in `MouseCatalog.profiles`.
 
 Only reuse `RazerBattery` if the device uses the same feature report format, command IDs, checksum, statuses and level scale. A different transaction byte alone is already configurable. The catalog drives both reads and USB notifications. The app and CLI use the identity returned by the reader.
+
+On Linux, verify the hidraw interface separately. If a device needs access rules, narrow the [optional rule](../packaging/linux/70-viperbar.rules) to verified vendor, product and interface combinations. Keep the HID report-ID prefix out of protocol fixtures. The [channel](../Sources/ViperCore/Transports/HIDFeatureChannel.swift) adds and checks it where required.
 
 ### If the protocol is different
 

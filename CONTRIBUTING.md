@@ -2,7 +2,7 @@
 
 Have another mouse? [Request a model or volunteer to test](https://github.com/kaonis/viperbar/issues/new?template=mouse.yml). To contribute code, start with [Add a mouse](docs/adding-a-mouse.md).
 
-Use a branch and open a pull request. Include a short description of the behavior and how you tested it. If you have no mouse, the unit tests and packaging checks still work.
+Use a branch and open a pull request. Include a short description of the behavior and how you tested it. If you have no mouse, the unit tests and packaging checks still work. On macOS run the following commands.
 
 ```sh
 swift test
@@ -10,9 +10,11 @@ swift test
 ./scripts/verify.sh
 ```
 
+On Linux, run `./scripts/test-linux.sh` to cover Swift, sysfs fixtures and the C hidraw bridge. See the [Linux and SteamOS preview](docs/linux.md) for portable builds and the hardware checklist. USB access rules are optional and only needed for real hardware on some systems.
+
 Keep USB parsing independent of AppKit and add fixtures for new response shapes. Keep hardware reads off the main actor. For changes to scheduling, explain the effect on idle wakeups and show what happens when the device is absent. New hardware IDs need evidence for both the protocol and the interface.
 
-## Manual checklist
+## macOS manual checklist
 
 - Compare the CLI and menu while charging over USB and while using the HyperSpeed receiver.
 - Switch USB away and back. Check that offline state replaces the old level and the first fresh reading restores it.
@@ -22,8 +24,10 @@ Keep USB parsing independent of AppKit and add fixtures for new response shapes.
 - Let a full interval elapse, then compare the displayed time and percentage. Check idle CPU time and idle wakeups in Activity Monitor with the menu closed.
 - Check display sleep, wake, session switching, opting in and out of login items, and notification permission denial on a test account.
 
-Report issues with the app version, macOS version, CPU architecture and connection type. A CLI error or the four fields from `viper-battery --json` are usually enough. Omit serial numbers, credentials and unrelated USB logs.
+Report issues with the build version, operating system, CPU architecture and connection type. A CLI error or the four fields from `viper-battery --json` are usually enough. Omit serial numbers, credentials and unrelated USB logs.
 
 ## Release checklist
 
 Update `Sources/ViperCore/Version.swift` and the changelog. Run the tests and both scripts on the reviewed commit. Verify the app bundle and executable locally. Tag the merged commit, attach both ZIPs and `SHA256SUMS` to one release, and verify fresh downloads against the checksums. State the signing and notarization status in the release notes.
+
+The Linux workflow publishes temporary test artifacts from main. Keep them out of stable downloads pending wired and wireless testing on Linux and SteamOS.

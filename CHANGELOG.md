@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preview a standalone Linux battery CLI for x86-64 and ARM64, including a SteamOS Desktop Mode test guide. Physical Linux testing is still needed.
+- Share device selection and test HID feature framing independently of the operating system.
 - Register each mouse once for USB discovery, battery reads and display in the app and CLI.
 - Add a driver interface, scripted fixtures, a model request form and a guide for hardware testers.
 
