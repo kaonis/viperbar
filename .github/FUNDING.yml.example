@@ -1,0 +1,4 @@
+# Copy only verified, payout-enabled profiles to .github/FUNDING.yml.
+# Use the confirmed Ko-fi handle, without the URL. Omit providers still in review.
+github: [kaonis]
+# ko_fi: YOUR_CONFIRMED_HANDLE
