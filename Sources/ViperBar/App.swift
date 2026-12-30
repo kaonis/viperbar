@@ -72,7 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        let view = NSHostingView(rootView: BatteryHeader(monitor: monitor))
+        let view = NSHostingView(rootView: BatteryHeader(monitor: monitor, preferences: preferences))
         view.frame = NSRect(origin: .zero, size: BatteryHeader.size)
         header.view = view
     }
@@ -83,18 +83,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, UNUser
         guard let button = item.button else { return }
         var label = "ViperBar — Checking connection"
         var title = ""
-        var glyph = ViperGlyph.checking
         switch monitor.result {
         case .success(let battery):
             label = "Viper V4 Pro · \(battery.percent)% · \(battery.status) · \(battery.link)"
-            glyph = ViperGlyph(battery)
             if preferences.showPercent { title = " \(battery.percent)%" }
         case .failure(let failure):
-            glyph = .offline
             label = "ViperBar — \(failure.description)"
         case nil: break
         }
-        button.image = glyph.image
+        button.image = monitor.glyph.image(shell: preferences.shell, grips: preferences.grips)
         button.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
         button.font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
         button.title = title

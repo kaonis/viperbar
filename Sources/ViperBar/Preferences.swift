@@ -10,6 +10,18 @@ final class Preferences: ObservableObject {
     var onScheduleChange: (() -> Void)?
     var onAlertChange: (() -> Void)?
 
+    @Published var shell: ShellColor {
+        didSet {
+            defaults.set(shell.rawValue, forKey: "shell")
+            onDisplayChange?()
+        }
+    }
+    @Published var grips: Bool {
+        didSet {
+            defaults.set(grips, forKey: "grips")
+            onDisplayChange?()
+        }
+    }
     @Published var showPercent: Bool {
         didSet {
             defaults.set(showPercent, forKey: "showPercent")
@@ -44,6 +56,8 @@ final class Preferences: ObservableObject {
 
     init() {
         defaults.register(defaults: ["showPercent": true, "threshold": 20])
+        shell = ShellColor(rawValue: defaults.string(forKey: "shell") ?? "") ?? .black
+        grips = defaults.bool(forKey: "grips")
         showPercent = defaults.bool(forKey: "showPercent")
         pace = RefreshPolicy.Pace(rawValue: defaults.integer(forKey: "pace")) ?? .relaxed
         let saved = defaults.integer(forKey: "threshold")
@@ -56,12 +70,18 @@ final class Preferences: ObservableObject {
         RefreshPolicy(pace: pace, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
     }
 
+    // Older SDKs do not mark UNNotificationSettings as Sendable. Only pass
+    // the permission bit back to the main actor.
+    private nonisolated static func notificationsDenied() async -> Bool {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        return settings.authorizationStatus == .denied
+    }
+
     func syncPermissions() {
         loginStatus = SMAppService.mainApp.status
         guard Bundle.main.bundleIdentifier != nil else { return }
         Task {
-            let settings = await UNUserNotificationCenter.current().notificationSettings()
-            denied = settings.authorizationStatus == .denied
+            denied = await Self.notificationsDenied()
             if denied && alertsEnabled { alertsEnabled = false }
         }
     }

@@ -22,12 +22,18 @@ extension Battery {
 /// No animation or relative-time subscriptions. The monitor only publishes
 /// while reading and the menu builds this view only when opened.
 struct BatteryHeader: View {
-    static let size = CGSize(width: 286, height: 129)
+    static let size = CGSize(width: 286, height: 137)
     @ObservedObject var monitor: Monitor
+    @ObservedObject var preferences: Preferences
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 6) {
+                Image(
+                    nsImage: monitor.glyph.image(
+                        shell: preferences.shell, grips: preferences.grips, scale: 1.15)
+                )
+                .accessibilityHidden(true)
                 Text("Viper V4 Pro").font(.headline)
                 Spacer()
                 if case .success(let reading) = monitor.result {
@@ -84,7 +90,7 @@ struct BatteryHeader: View {
 }
 
 struct SettingsView: View {
-    static let size = CGSize(width: 472, height: 550)
+    static let size = CGSize(width: 472, height: 632)
 
     @ObservedObject var preferences: Preferences
     @ObservedObject var monitor: Monitor
@@ -93,8 +99,10 @@ struct SettingsView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(nsImage: NSApplication.shared.applicationIconImage)
-                    .resizable().frame(width: 56, height: 56).accessibilityHidden(true)
+                Image(
+                    nsImage: monitor.glyph.image(shell: preferences.shell, grips: preferences.grips, scale: 3)
+                )
+                .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Viper V4 Pro").font(.title3.bold())
                     switch monitor.result {
@@ -128,6 +136,19 @@ struct SettingsView: View {
     private var options: some View {
         Form {
             Section("General") {
+                HStack {
+                    Text("Mouse color")
+                    Spacer()
+                    Picker("Mouse color", selection: $preferences.shell) {
+                        ForEach(ShellColor.allCases, id: \.self) { color in
+                            Text(color.rawValue).tag(color)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.segmented)
+                    .frame(width: 182)
+                }
+                Toggle("Show grip tapes", isOn: $preferences.grips)
                 Toggle("Show battery percentage in menu bar", isOn: $preferences.showPercent)
                 Toggle(
                     "Open at login",

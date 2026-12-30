@@ -8,6 +8,13 @@ final class Monitor: NSObject, ObservableObject {
     @Published private(set) var refreshing = false
     private(set) var observing = false
     var onChange: (() -> Void)?
+    var glyph: ViperGlyph {
+        switch result {
+        case .success(let reading): ViperGlyph(reading)
+        case .failure: .offline
+        case nil: .checking
+        }
+    }
     private let preferences: Preferences
     private var observer: USBObserver?
     private var timer: Timer?
