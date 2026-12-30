@@ -14,6 +14,10 @@ On Linux, run `./scripts/test-linux.sh` to cover Swift, sysfs fixtures and the C
 
 Keep USB parsing independent of AppKit and add fixtures for new response shapes. Keep hardware reads off the main actor. For changes to scheduling, explain the effect on idle wakeups and show what happens when the device is absent. New hardware IDs need evidence for both the protocol and the interface.
 
+## Keep the README useful
+
+When behavior, downloads or platform support change, update the README in the same PR. Keep it short, friendly and easy to skim. Write like you’re helping a teammate before a match. Link to the [Mac guide](docs/mac.md), [CLI reference](docs/cli.md) and [Linux preview](docs/linux.md) for details. Label previews and distinguish hardware tests from simulations.
+
 ## macOS manual checklist
 
 - Compare the CLI and menu while charging over USB and while using the HyperSpeed receiver.
