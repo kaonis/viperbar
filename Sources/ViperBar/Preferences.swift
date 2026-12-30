@@ -51,7 +51,7 @@ final class Preferences: ObservableObject {
     @Published private(set) var loginStatus = SMAppService.mainApp.status
     @Published var errorMessage: String?
 
-    private var gate: AlertGate
+    private var latches: Set<String>
     static let thresholds = [10, 15, 20, 25, 30]
 
     init() {
@@ -63,7 +63,7 @@ final class Preferences: ObservableObject {
         let saved = defaults.integer(forKey: "threshold")
         threshold = Self.thresholds.contains(saved) ? saved : 20
         alertsEnabled = defaults.bool(forKey: "alerts")
-        gate = AlertGate(latched: defaults.bool(forKey: "latched"))
+        latches = Set(defaults.stringArray(forKey: "latchedModels") ?? [])
     }
 
     var policy: RefreshPolicy {
@@ -111,8 +111,8 @@ final class Preferences: ObservableObject {
     private func changeAlerts(_ enabled: Bool) {
         guard enabled else {
             alertsEnabled = false
-            gate = AlertGate()
-            defaults.set(false, forKey: "latched")
+            latches.removeAll()
+            defaults.removeObject(forKey: "latchedModels")
             return
         }
         guard Bundle.main.bundleIdentifier != nil else {
@@ -133,20 +133,25 @@ final class Preferences: ObservableObject {
 
     func considerAlert(_ reading: Battery) {
         guard alertsEnabled, Bundle.main.bundleIdentifier != nil else { return }
-        let wasLatched = gate.latched
+        let model = reading.model.id
+        let wasLatched = latches.contains(model)
+        var gate = AlertGate(latched: wasLatched)
         let notify = gate.shouldNotify(reading, threshold: threshold)
-        if gate.latched != wasLatched { defaults.set(gate.latched, forKey: "latched") }
+        if gate.latched != wasLatched {
+            if gate.latched { latches.insert(model) } else { latches.remove(model) }
+            defaults.set(latches.sorted(), forKey: "latchedModels")
+        }
         guard notify else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "Viper V4 Pro · \(reading.percent)% remaining"
+        content.title = "\(reading.model.name) · \(reading.percent)% remaining"
         content.body = "Connect the USB cable to charge your mouse."
-        let request = UNNotificationRequest(identifier: "viper.low", content: content, trigger: nil)
+        let request = UNNotificationRequest(identifier: "viper.low.\(model)", content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { [weak self] error in
             if error != nil {
                 Task { @MainActor in
-                    self?.gate = AlertGate()
-                    self?.defaults.set(false, forKey: "latched")
+                    self?.latches.remove(model)
+                    self?.defaults.set(self?.latches.sorted(), forKey: "latchedModels")
                     self?.syncPermissions()
                 }
             }

@@ -1,7 +1,7 @@
 import Foundation
 import IOKit
 
-/// Register for just the two USB IDs. Never subscribe to pointer motion,
+/// Register for only registered USB IDs. Never subscribe to pointer motion,
 /// individual HID reports, keyboard events or unrelated USB devices.
 @MainActor
 public final class USBObserver {
@@ -14,11 +14,11 @@ public final class USBObserver {
         self.port = port
         self.onChange = onChange
         IONotificationPortSetDispatchQueue(port, .main)
-        for connection in Connection.allCases {
+        for candidate in MouseCatalog.candidates {
             for event in [kIOFirstMatchNotification, kIOTerminatedNotification] {
                 var iterator: io_iterator_t = 0
                 let result = IOServiceAddMatchingNotification(
-                    port, event, ViperDevice.match(connection),
+                    port, event, MouseDevice.match(candidate.endpoint),
                     { context, iterator in
                         guard let context else { return }
                         let observer = Unmanaged<USBObserver>.fromOpaque(context).takeUnretainedValue()

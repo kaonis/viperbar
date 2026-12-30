@@ -12,7 +12,6 @@ extension Battery {
         }
     }
 
-    var link: String { connection == .wired ? "USB" : "HyperSpeed" }
     var symbol: String {
         if charging == true && percent < 100 { return "bolt.fill" }
         return connection == .wired ? "cable.connector" : "antenna.radiowaves.left.and.right"
@@ -34,7 +33,7 @@ struct BatteryHeader: View {
                         shell: preferences.shell, grips: preferences.grips, scale: 1.15)
                 )
                 .accessibilityHidden(true)
-                Text("Viper V4 Pro").font(.headline)
+                Text(monitor.modelName).lineLimit(1).minimumScaleFactor(0.8).font(.headline)
                 Spacer()
                 if case .success(let reading) = monitor.result {
                     Label(reading.link, systemImage: reading.symbol)
@@ -104,7 +103,7 @@ struct SettingsView: View {
                 )
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Viper V4 Pro").font(.title3.bold())
+                    Text(monitor.modelName).lineLimit(1).minimumScaleFactor(0.8).font(.title3.bold())
                     switch monitor.result {
                     case .success(let reading):
                         Text("\(reading.percent)% · \(reading.status) · \(reading.link)")

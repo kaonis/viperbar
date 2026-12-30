@@ -106,7 +106,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
         var title = ""
         switch monitor.result {
         case .success(let battery):
-            label = "Viper V4 Pro · \(battery.percent)% · \(battery.status) · \(battery.link)"
+            label = "\(battery.model.name) · \(battery.percent)% · \(battery.status) · \(battery.link)"
             if preferences.showPercent { title = " \(battery.percent)%" }
         case .failure(let failure):
             label = "ViperBar — \(failure.description)"

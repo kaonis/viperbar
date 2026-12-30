@@ -35,20 +35,26 @@ void viper_disconnect(ViperUSB *usb) {
 }
 
 // HID Set_Report carries the battery query. Get_Report returns the answer.
-static int transfer(IOUSBDeviceInterface **device, uint8_t type, uint8_t request, void *data) {
+static int transfer(IOUSBDeviceInterface **device, uint8_t type, uint8_t request,
+                    uint8_t interface_number, uint8_t report_id, void *data, uint16_t length) {
     IOUSBDevRequestTO message = {
-        .bmRequestType = type, .bRequest = request, .wValue = 0x300,
-        .wIndex = 3, .wLength = 90, .pData = data,
+        .bmRequestType = type, .bRequest = request, .wValue = 0x300 | report_id,
+        .wIndex = interface_number, .wLength = length, .pData = data,
         .noDataTimeout = 400, .completionTimeout = 500
     };
     IOReturn status = (*device)->DeviceRequestTO(device, &message);
     if (status != kIOReturnSuccess) return status;
-    return message.wLenDone == 90 ? 0 : kIOReturnUnderrun;
+    return message.wLenDone == length ? 0 : kIOReturnUnderrun;
 }
 
-int viper_exchange(ViperUSB *usb, const uint8_t request[90], uint8_t reply[90]) {
-    int status = transfer(usb->device, 0x21, 9, (void *)request);
-    if (status) return status;
-    usleep(60000); // Allow the wireless receiver to fetch a response.
-    return transfer(usb->device, 0xa1, 1, reply);
+int viper_exchange(ViperUSB *usb, uint8_t interface_number, uint8_t report_id,
+                   const uint8_t *request, uint16_t request_length,
+                   uint8_t *reply, uint16_t reply_length, uint16_t delay_ms) {
+    if (request_length) {
+        int status = transfer(usb->device, 0x21, 9, interface_number, report_id,
+                              (void *)request, request_length);
+        if (status) return status;
+    }
+    if (delay_ms) usleep((useconds_t)delay_ms * 1000);
+    return transfer(usb->device, 0xa1, 1, interface_number, report_id, reply, reply_length);
 }

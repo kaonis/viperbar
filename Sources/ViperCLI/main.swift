@@ -9,7 +9,7 @@ func fail(_ message: String, code: Int32) -> Never {
 let arguments = Array(CommandLine.arguments.dropFirst())
 let usage = """
     Usage: viper-battery [--json | --help | --version]
-    Read the battery level of a Razer Viper V4 Pro over USB or HyperSpeed.
+    Read the battery level of a supported mouse over USB or its wireless receiver.
     """
 
 switch arguments {
@@ -23,7 +23,7 @@ case [], ["--json"]: break
 default: fail(usage, code: 64)
 }
 
-switch ViperDevice.read() {
+switch MouseDevice.read() {
 case .success(let reading):
     if arguments == ["--json"] {
         let encoder = JSONEncoder()
@@ -37,7 +37,7 @@ case .success(let reading):
             case .none: "Charge status unknown"
             }
         print(
-            "Razer Viper V4 Pro  \(reading.percent)%  (\(reading.rawLevel)/255)  \(status)  ·  \(reading.connection.rawValue)"
+            "\(reading.model.brand) \(reading.model.name)  \(reading.percent)%  (\(reading.rawLevel)/255)  \(status)  ·  \(reading.connection.rawValue)"
         )
     }
 case .failure(let failure):
