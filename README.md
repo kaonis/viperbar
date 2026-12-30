@@ -1,8 +1,7 @@
-<p align="center">
-  <img src="docs/icon.png" width="104" alt="">
-</p>
+<h1 id="viperbar" align="center">
+  <img src="docs/banner.jpg" width="100%" alt="ViperBar">
+</h1>
 
-<h1 align="center">ViperBar</h1>
 <p align="center"><strong>Check your mouse battery before you queue.</strong><br>
 A lightweight macOS menu bar app and CLI for the Razer Viper V4 Pro.</p>
 
