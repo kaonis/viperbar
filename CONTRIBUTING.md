@@ -1,5 +1,7 @@
 # Contributing to ViperBar
 
+Have another mouse? [Request a model or volunteer to test](https://github.com/kaonis/viperbar/issues/new?template=mouse.yml). To contribute code, start with [Add a mouse](docs/adding-a-mouse.md).
+
 Use a branch and open a pull request. Include a short description of the behavior and how you tested it. If you have no mouse, the unit tests and packaging checks still work.
 
 ```sh

@@ -8,6 +8,11 @@ final class Monitor: NSObject, ObservableObject {
     @Published private(set) var refreshing = false
     private(set) var observing = false
     var onChange: (() -> Void)?
+    var modelName: String {
+        if case .success(let reading) = result { return reading.model.name }
+        return "ViperBar"
+    }
+
     var glyph: ViperGlyph {
         switch result {
         case .success(let reading): ViperGlyph(reading)
@@ -111,7 +116,7 @@ final class Monitor: NSObject, ObservableObject {
         refreshing = true
         onChange?()
         Task {
-            let reading = await Task.detached(priority: .utility) { ViperDevice.read() }.value
+            let reading = await Task.detached(priority: .utility) { MouseDevice.read() }.value
             refreshing = false
             switch gate.finish() {
             case .discard: return

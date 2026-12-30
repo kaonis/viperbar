@@ -1,21 +1,21 @@
 import Foundation
 
-public enum Connection: String, Sendable, Codable, CaseIterable {
+public enum Connection: String, Sendable, Codable {
     case wired, wireless
-
-    public var productID: Int {
-        self == .wired ? 0x00E5 : 0x00E6
-    }
 }
 
 public struct Battery: Equatable, Sendable, Encodable {
+    public let model: MouseIdentity
+    public let link: String
     public let connection: Connection
     public let rawLevel: UInt8
     public let charging: Bool?
 
     public var percent: Int { (Int(rawLevel) * 100 + 127) / 255 }
 
-    public init(connection: Connection, rawLevel: UInt8, charging: Bool?) {
+    init(connection: Connection, rawLevel: UInt8, charging: Bool?, model: MouseIdentity, link: String) {
+        self.model = model
+        self.link = link
         self.connection = connection
         self.rawLevel = rawLevel
         self.charging = charging

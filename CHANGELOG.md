@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Register each mouse once for USB discovery, battery reads and display in the app and CLI.
+- Add a driver interface, scripted fixtures, a model request form and a guide for hardware testers.
+
 ## 1.0.0
 
 - Show Viper V4 Pro battery and charging status in the macOS menu bar or a one-shot CLI with JSON output.

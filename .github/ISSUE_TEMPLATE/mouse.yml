@@ -1,0 +1,49 @@
+name: Help support a mouse
+description: Share a model, offer to test or propose a battery driver.
+title: "[Mouse] "
+labels: ["mouse support", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for bringing your mouse to the party. Search existing requests first.
+        Only include information about the mouse or receiver. Leave out serial numbers,
+        full USB reports, unique IDs, account details and screenshots of other devices.
+  - type: input
+    id: model
+    attributes:
+      label: Brand and exact model
+      placeholder: Include the generation and edition
+    validations:
+      required: true
+  - type: checkboxes
+    id: connection
+    attributes:
+      label: Which connections can you test?
+      options:
+        - label: USB cable with data
+        - label: Wireless USB receiver
+        - label: Bluetooth (needs a separate transport)
+  - type: textarea
+    id: usb
+    attributes:
+      label: Vendor and product IDs
+      description: Open System Information → USB. Paste only Vendor ID and Product ID for each available connection. Mention if the receiver is shared between models.
+      placeholder: "Cable — VID 0x____, PID 0x____\nReceiver — VID 0x____, PID 0x____"
+  - type: input
+    id: mac
+    attributes:
+      label: macOS version and CPU
+      placeholder: e.g. macOS 15, Apple Silicon
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Battery reporting
+      description: Where can you see the percentage or charging state today? A link to protocol documentation or an existing open-source driver helps.
+  - type: checkboxes
+    id: offer
+    attributes:
+      label: How would you like to help?
+      options:
+        - label: I can test a build and compare it with a known reading.
+        - label: I can contribute a profile, driver or test fixtures.

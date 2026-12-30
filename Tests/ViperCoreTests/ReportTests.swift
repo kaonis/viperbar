@@ -12,63 +12,55 @@ private let level = packet([2, 31, 0, 0, 0, 2, 7, 128, 0, 100], 0xE1)
 private let unplugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 0], 0x81)
 private let plugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 1], 0x80)
 
+private func viper(_ link: Connection, _ channel: ScriptedChannel) throws -> Battery {
+    let candidate = try #require(
+        MouseCatalog.candidates.first {
+            $0.identity == MouseProfile.viperV4Pro.identity && $0.endpoint.connection == link
+        })
+    return try candidate.read(using: channel)
+}
+
 @Test func queryFrames() {
-    #expect(Query.level.request == packet([0, 31, 0, 0, 0, 2, 7, 128], 0x85))
-    #expect(Query.charging.request == packet([0, 31, 0, 0, 0, 2, 7, 132], 0x81))
+    #expect(RazerQuery.level.request(transaction: 31) == packet([0, 31, 0, 0, 0, 2, 7, 128], 0x85))
+    #expect(RazerQuery.charging.request(transaction: 31) == packet([0, 31, 0, 0, 0, 2, 7, 132], 0x81))
 }
 
 @Test func wiredCharging() throws {
-    let reader = BatteryReader { $0 == .level ? level : plugged }
-    let sample = try reader.sample(.wired)
+    let channel = ScriptedChannel([level, plugged])
+    let sample = try viper(.wired, channel)
     #expect(sample.charging == true)
     #expect(sample.percent == 39)
-    #expect(sample.connection.productID == 229)
+    #expect(channel.calls.map(\.size) == [90, 90])
+    #expect(channel.calls.map(\.delayMS) == [60, 60])
+    #expect(channel.calls.map(\.reportID) == [0, 0])
 }
 
 @Test func wirelessBusyOnceThenReady() throws {
-    var queries = [Query]()
-    let reader = BatteryReader { query in
-        queries.append(query)
-        if queries.count == 1 {
-            var busy = level
-            busy[0] = 1
-            return busy
-        }
-        return query == .level ? level : unplugged
-    }
-    let sample = try reader.sample(.wireless)
-    #expect(queries == [.level, .level, .charging])
+    var busy = level
+    busy[0] = 1
+    let channel = ScriptedChannel([busy, level, unplugged])
+    let sample = try viper(.wireless, channel)
+    #expect(channel.calls.map { $0.query?[7] } == [128, 128, 132])
     #expect(sample.charging == false)
-    #expect(sample.connection.productID == 230)
+    #expect(sample.link == "HyperSpeed")
 }
 
 @Test func busyIsBounded() {
-    var calls = 0
-    let reader = BatteryReader { _ in
-        calls += 1
-        var busy = level
-        busy[0] = 1
-        return busy
-    }
-    #expect(throws: ReadError.busy) { try reader.sample(.wireless) }
-    #expect(calls == 2)
+    var busy = level
+    busy[0] = 1
+    let channel = ScriptedChannel([busy, busy, level])
+    #expect(throws: ReadError.busy) { try viper(.wireless, channel) }
+    #expect(channel.calls.count == 2)
 }
 
 @Test func sleepingMouseCannotBecomeZeroPercent() {
-    let reader = BatteryReader { _ in
-        var timeout = level
-        timeout[0] = 4
-        return timeout
-    }
-    #expect(throws: ReadError.linkDown) { try reader.sample(.wireless) }
+    var timeout = level
+    timeout[0] = 4
+    #expect(throws: ReadError.linkDown) { try viper(.wireless, ScriptedChannel([timeout])) }
 }
 
 @Test func partialResponseKeepsLevelWithoutGuessingChargingState() throws {
-    let reader = BatteryReader { query throws(ReadError) in
-        guard query == .level else { throw .unavailable }
-        return level
-    }
-    let sample = try reader.sample(.wired)
+    let sample = try viper(.wired, ScriptedChannel([level]))
     #expect(sample.rawLevel == 100)
     #expect(sample.charging == nil)
     let json = try #require(
@@ -79,20 +71,20 @@ private let plugged = packet([2, 31, 0, 0, 0, 2, 7, 132, 0, 1], 0x80)
 }
 
 @Test func rejectWrongCommandEvenWithValidChecksum() {
-    #expect(throws: ReadError.invalidReply) { try Query.level.decode(plugged) }
+    #expect(throws: ReadError.invalidReply) { try RazerQuery.level.decode(plugged, transaction: 31) }
 }
 
 @Test(arguments: [0, 1, 2, 5, 6, 7, 9, 40, 88])
 func rejectCorruptFrames(index: Int) {
     var bytes = level
     bytes[index] ^= 0x40
-    #expect(throws: ReadError.invalidReply) { try Query.level.decode(bytes) }
+    #expect(throws: ReadError.invalidReply) { try RazerQuery.level.decode(bytes, transaction: 31) }
 }
 
 @Test(arguments: [0, 1, 8, 89, 91, 128])
 func rejectMalformedLength(size: Int) {
     #expect(throws: ReadError.invalidReply) {
-        try Query.level.decode([UInt8](repeating: 0, count: size))
+        try RazerQuery.level.decode([UInt8](repeating: 0, count: size), transaction: 31)
     }
 }
 
