@@ -29,7 +29,7 @@ VIAddVersionKey "LegalCopyright" "ViperBar contributors, MIT"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_SMALLDESC
 !define MUI_WELCOMEPAGE_TITLE "ViperBar for Windows"
-!define MUI_WELCOMEPAGE_TEXT "Check your Viper V4 Pro battery before you queue.$\r$\n$\r$\nThis ${ARCH} preview installs the tray app, command line tool and runtime for your account only.$\r$\n$\r$\nClose ViperBar before continuing."
+!define MUI_WELCOMEPAGE_TEXT "Your mouse battery, at a glance.$\r$\n$\r$\nThis ${ARCH} preview installs the tray app, command line tool and runtime for your account only.$\r$\n$\r$\nClose ViperBar before continuing."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES

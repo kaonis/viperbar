@@ -2,7 +2,7 @@
   <img src="docs/banner.jpg" width="100%" alt="ViperBar">
 </h1>
 
-<p align="center"><strong>Check your mouse battery before you queue.</strong><br>
+<p align="center"><strong>Your mouse battery, at a glance.</strong><br>
 See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar or Windows tray.</p>
 
 <p align="center">
