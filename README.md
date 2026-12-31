@@ -3,26 +3,26 @@
 </h1>
 
 <p align="center"><strong>Your mouse battery, at a glance.</strong><br>
-See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar or Windows tray.</p>
+See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar, Windows tray or Linux desktop panel.</p>
 
 <p align="center">
-  <a href="https://github.com/kaonis/viperbar/releases/latest"><img src="https://img.shields.io/github/v/release/kaonis/viperbar?style=flat-square&color=168466&logo=github&label=release" alt="Latest release"></a>
-  <a href="https://github.com/kaonis/viperbar/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaonis/viperbar/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=tests" alt="macOS tests and packaging"></a>
-  <img src="https://img.shields.io/badge/macOS-13%2B-263342?style=flat-square&logo=apple" alt="macOS 13 or later">
-  <img src="https://img.shields.io/badge/Universal_2-Apple_Silicon_%2B_Intel-316c97?style=flat-square" alt="Universal 2 for Apple Silicon and Intel">
+  <a href="https://github.com/kaonis/viperbar/releases"><img src="https://img.shields.io/github/v/release/kaonis/viperbar?style=flat-square&color=168466&logo=github&label=release" alt="Latest release"></a>
+  <a href="https://github.com/kaonis/viperbar/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaonis/viperbar/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=macOS" alt="macOS tests and packaging"></a>
+  <a href="https://github.com/kaonis/viperbar/actions/workflows/windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaonis/viperbar/windows.yml?branch=main&style=flat-square&label=Windows" alt="Windows tests and packaging"></a>
+  <a href="https://github.com/kaonis/viperbar/actions/workflows/linux.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaonis/viperbar/linux.yml?branch=main&style=flat-square&logo=linux&logoColor=white&label=Linux" alt="Linux tests and packaging"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-476171?style=flat-square" alt="GPL-3.0-only license"></a>
   <a href="docs/adding-a-mouse.md"><img src="https://img.shields.io/badge/mouse_drivers-PRs_welcome-8b5cc7?style=flat-square&logo=swift&logoColor=white" alt="Mouse driver contributions welcome"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/kaonis/viperbar/releases/latest/download/ViperBar-universal.zip"><strong>Download the Mac app ↓</strong></a>
-  · <a href="https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-x64-1.1.0-beta.1.exe"><strong>Download for Windows ↓</strong></a> (x64 beta)
+  <a href="https://github.com/kaonis/viperbar/releases/download/macos-v1.1.0/ViperBar-universal.zip"><strong>Mac ↓</strong></a> (Universal 2)
+  · <a href="https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-x64-1.1.0-beta.1.exe"><strong>Windows ↓</strong></a> (x64 beta)
+  · <a href="docs/linux.md"><strong>Linux &amp; SteamOS</strong></a> (preview)
 </p>
 
 <p align="center">
   <a href="docs/windows.md">Windows ARM64, portable ZIPs &amp; setup</a>
-  · <a href="https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip">Mac CLI ↓</a>
-  · <a href="docs/linux.md">Linux &amp; SteamOS preview</a>
+  · <a href="docs/cli.md">CLI downloads</a>
   · <a href="#bring-your-mouse">Add a mouse</a>
   · <a href="#support-the-project">Sponsor</a>
 </p>
@@ -31,13 +31,13 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
 
 ## Get playing
 
-1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — Run **ViperBar Setup** or [go portable](docs/windows.md). The [Windows beta](https://github.com/kaonis/viperbar/releases/tag/v1.1.0-beta.1) is unsigned. A [Microsoft Store build](docs/windows.md#microsoft-store) is in testing.
-2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading. On Windows, either mouse button opens the panel.
-3. Make it yours in **Settings**. Pick a black or white mouse, add grip tape or switch to just the battery number. On Mac you can [show both](docs/mac.md#match-your-setup).
+- **Mac** · Unzip and move ViperBar to Applications. Apple Silicon and Intel, macOS 13+. [Ad hoc signed, not notarized](docs/mac.md#verify-a-download).
+- **Windows** · Run Setup or [grab a portable ZIP](docs/windows.md). The beta is unsigned. The [Microsoft Store build](docs/windows.md#microsoft-store) is in testing.
+- **Linux** · [Get the tray preview](docs/linux.md), unpack it and run `./ViperBar`. Use Desktop Mode on Steam Deck. Real mouse tests are welcome.
 
-Both Mac downloads run on Apple Silicon and Intel with macOS 13+. They’re **ad hoc signed and not notarized by Apple**. [Verify a download](docs/mac.md#verify-a-download) or [build from source](docs/mac.md#build-from-source).
+Plug in the cable or HyperSpeed receiver and click the mouse icon. In **Settings**, pick a black or white shell, add grip tape or swap the mouse for a number. [Mac can show both](docs/mac.md#match-your-setup).
 
-**Prefer Terminal?** Run `./viper-battery --json` for [one reading](docs/cli.md) or `--help` for options. On Linux or a Steam Deck in Desktop Mode, [try the preview](docs/linux.md) and tell us how it goes.
+Prefer the terminal? [Run the CLI](docs/cli.md) with `--json` for one reading.
 
 ## Between matches
 
@@ -60,7 +60,7 @@ The Viper V4 Pro is our first supported mouse. Got another Razer or a different 
 [![Support ViperBar on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_ViperBar-ff5e5b?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/harrykaonis)
 <!-- funding:end -->
 
-Ever had to hunt for a cable mid-match? A coffee helps me test more mice and receivers. You’ll also find both links in **About ViperBar** on Mac and in the Windows GitHub builds.
+Ever had to hunt for a cable mid-match? A coffee helps me test more mice and receivers. You’ll also find both links in **About ViperBar** in the GitHub builds.
 
 ViperBar is [GPL-3.0-only](LICENSE). New packages include the matching source. The original [Mac v1.0.0](https://github.com/kaonis/viperbar/releases/tag/v1.0.0) and [earlier MIT builds](https://github.com/kaonis/viperbar/blob/8e97555/LICENSE) keep their original terms.
 

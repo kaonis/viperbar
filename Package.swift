@@ -23,6 +23,21 @@ let package = Package(
     package.products.append(.executable(name: "ViperBar", targets: ["ViperBar"]))
     package.targets.append(.executableTarget(name: "ViperBar", dependencies: ["ViperCore"]))
     package.targets.append(.testTarget(name: "MacAppTests", dependencies: ["ViperBar", "ViperCore"]))
+#elseif os(Linux)
+    // Keep headless builds and the musl CLI free of desktop dependencies.
+    // build-linux-tray.sh builds the Qt archive in a separate CMake directory.
+    if let shell = Context.environment["VIPERBAR_LINUX_SHELL"] {
+        package.targets.append(.systemLibrary(name: "LinuxShell", path: "Sources/LinuxShell/API"))
+        package.products.append(.executable(name: "ViperBar", targets: ["ViperTray"]))
+        package.targets.append(
+            .executableTarget(
+                name: "ViperTray", dependencies: ["ViperCore", "LinuxShell"],
+                linkerSettings: [
+                    .unsafeFlags(["-Xlinker", shell]),
+                    .linkedLibrary("Qt6Widgets"), .linkedLibrary("Qt6Gui"), .linkedLibrary("Qt6DBus"),
+                    .linkedLibrary("Qt6Core"), .linkedLibrary("udev"), .linkedLibrary("stdc++"),
+                ]))
+    }
 #elseif os(Windows)
     func windowsLibraries(_ names: String...) -> [LinkerSetting] {
         names.map { .linkedLibrary($0, .when(platforms: [.windows])) }
@@ -35,7 +50,8 @@ let package = Package(
         .target(
             name: "WindowsShell",
             linkerSettings: windowsLibraries(
-                "hid", "shell32", "user32", "gdi32", "gdiplus", "dwmapi", "comctl32", "advapi32", "wtsapi32", "uuid")))
+                "hid", "shell32", "user32", "gdi32", "gdiplus", "dwmapi", "comctl32", "advapi32", "wtsapi32",
+                "uuid")))
     package.products.append(.executable(name: "ViperBar", targets: ["ViperTray"]))
     package.targets.append(
         .executableTarget(

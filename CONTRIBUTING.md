@@ -10,7 +10,7 @@ swift test
 ./scripts/verify.sh
 ```
 
-On Linux, run `./scripts/test-linux.sh` to cover Swift, sysfs fixtures and the C hidraw bridge. See the [Linux and SteamOS preview](docs/linux.md) for portable builds and the hardware checklist. USB access rules are optional and only needed for real hardware on some systems.
+On Linux, run `./scripts/test-linux.sh` to cover Swift, sysfs fixtures and the C hidraw bridge. Build the Qt shell with `./scripts/build-linux-tray.sh --tests`. Run `./scripts/test-linux-tray.sh` in an isolated Linux test environment with no USB devices. See the [Linux guide](docs/linux.md#build-and-test) for build dependencies and the [hardware checklist](docs/linux.md#help-verify-hardware).
 
 Keep USB parsing independent of AppKit and add fixtures for new response shapes. Keep hardware reads off the main actor. For changes to scheduling, explain the effect on idle wakeups and show what happens when the device is absent. New hardware IDs need evidence for both the protocol and the interface.
 
@@ -39,4 +39,4 @@ Contributions to ViperBar are under GPL-3.0-only. Preserve third-party notices. 
 
 Update `Sources/ViperCore/Version.swift` and the changelog. Run the tests and both scripts on the reviewed commit. Verify the app bundle and executable locally. Tag the merged commit, attach both ZIPs and `SHA256SUMS` to one release, and verify fresh downloads against the checksums. State the signing and notarization status in the release notes.
 
-The Linux workflow publishes temporary test artifacts from main. Keep them out of stable downloads pending wired and wireless testing on Linux and SteamOS.
+The Linux workflow publishes temporary test artifacts from main. Only promote verified desktop and CLI pairs from the same commit, with matching source and checksums. Label Linux builds as previews pending wired and wireless testing on Linux and SteamOS.

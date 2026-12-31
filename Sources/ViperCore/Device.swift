@@ -6,6 +6,14 @@ protocol USBDiscovery {
 }
 
 public enum MouseDevice {
+    /// Watch the same interfaces that the reader accepts. No second hardware list in the tray.
+    package static func forEachEndpoint(_ register: (UInt16, UInt16, UInt8) -> Void) {
+        for candidate in MouseCatalog.candidates {
+            let endpoint = candidate.endpoint
+            register(endpoint.vendor, endpoint.product, endpoint.interface)
+        }
+    }
+
     /// Synchronous. Call on a worker queue, never on a UI thread.
     public static func read() -> Result<Battery, ReadError> {
         #if os(macOS)

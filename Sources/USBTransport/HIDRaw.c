@@ -2,6 +2,7 @@
 #include "USBTransport.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <sys/file.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
@@ -42,6 +43,13 @@ int viper_hid_open(const char *path, uint32_t major_number, uint32_t minor_numbe
         || (uint16_t)info.vendor != vendor || (uint16_t)info.product != product) {
         close(fd);
         return -ENODEV;
+    }
+    // Keep the CLI and tray from consuming one another's replies. This advisory
+    // lock belongs to the descriptor and never detaches a kernel driver.
+    if (flock(fd, LOCK_EX | LOCK_NB) < 0) {
+        int error = errno == EWOULDBLOCK ? EBUSY : errno;
+        close(fd);
+        return -error;
     }
     return fd;
 }
