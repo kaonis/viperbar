@@ -25,8 +25,12 @@ for binary in "$app/Contents/MacOS/ViperBar" "$cli"; do
     fi
 done
 test -s "$app/Contents/Resources/ViperBar.icns"
-test -s "$app/Contents/Resources/LICENSE"
-test -s LICENSE
+for file in LICENSE NOTICE ViperBar-source.zip; do
+    test -s "$file"
+    cmp "$file" "$app/Contents/Resources/$file"
+done
+grep -q 'GPL-3.0-only' NOTICE
+unzip -tq ViperBar-source.zip 'ViperBar/scripts/build.sh' 'ViperBar/Sources/ViperBar/App.swift'
 test "$(plutil -extract LSUIElement raw "$plist")" = true
 version=$(plutil -extract CFBundleShortVersionString raw "$plist")
 test "$("$cli" --version)" = "viper-battery $version"

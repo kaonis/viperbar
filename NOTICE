@@ -1,0 +1,21 @@
+ViperBar
+Copyright (c) 2026 kaonis
+SPDX-License-Identifier: GPL-3.0-only
+
+ViperBar is free software. You can redistribute it and/or modify it
+under the terms of version 3 only of the GNU General Public License
+as published by the Free Software Foundation.
+
+ViperBar is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, including the implied warranties of MERCHANTABILITY and
+FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for the complete terms.
+
+ViperBar-source.zip in the binary packages contains the matching project
+source, build scripts and installation instructions. For the Mac app,
+look in Contents/Resources. See README.md and CONTRIBUTING.md in the
+source archive for platform guides and build requirements.
+
+The license changed on 2026-12-31 after commit 8e97555. Copies previously
+distributed under MIT, including the original macOS 1.0.0 release, retain
+their original terms. Third-party components retain their own licenses.
+Project and contact: https://github.com/kaonis/viperbar

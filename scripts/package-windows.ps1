@@ -33,9 +33,11 @@ function Copy-ViperBinary($source) {
 
 Copy-ViperBinary "$bin/ViperBar.exe"
 Copy-ViperBinary "$bin/viper-battery.exe"
-Copy-Item LICENSE,docs/windows.md,docs/windows-panel.png $stage
+Copy-Item LICENSE,NOTICE,docs/windows.md,docs/windows-panel.png $stage
 git rev-parse HEAD | Set-Content "$stage/REVISION" -Encoding ascii
 if ($LASTEXITCODE) { throw 'Missing source revision' }
+git archive --format=zip --prefix=ViperBar/ -o "$stage/ViperBar-source.zip" (Get-Content "$stage/REVISION")
+if ($LASTEXITCODE) { throw 'Could not archive source' }
 
 function Copy-SwiftNotice($project, $file, $digest) {
     $url = "https://raw.githubusercontent.com/swiftlang/$project/swift-6.4.4-RELEASE/$file"

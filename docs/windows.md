@@ -40,7 +40,9 @@ Check the hidden icons under **^**. Click the mouse or press **Win+B**, use the 
 
 The tray shows the Viper by default. In **Settings**, choose **Show number instead of mouse** for digits in the same slot. The tooltip and panel include the percent sign. When a reading is unavailable, the mouse replaces the number.
 
-Use Tab or the arrow keys to move, Enter or Space to select and Backspace to return. Right-click for the classic menu. It also opens automatically in high contrast or when the panel cannot fit on screen.
+Left-click and right-click open the same panel. Use Tab or the arrow keys to move, Enter or Space to select and Backspace to return. The classic menu opens automatically in high contrast or when the panel cannot fit on screen.
+
+**About** shows the version and license. **View on GitHub**, **GitHub Sponsors** and **Ko-fi** open in your default browser only when selected. Both packages include the matching source in `ViperBar-source.zip`.
 
 In **Settings**, choose a black or white shell and grip tapes. **Start at sign-in** and **Low battery alerts** are opt-in. Pick a threshold from 10% to 30%. Charging or recovering five points above it rearms the alert. Windows notification settings can silence alerts.
 

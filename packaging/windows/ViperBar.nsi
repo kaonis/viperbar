@@ -14,7 +14,7 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "ViperBar"
 VIAddVersionKey "FileDescription" "ViperBar Windows ${ARCH} preview setup"
 VIAddVersionKey "FileVersion" "${VERSION}.0"
-VIAddVersionKey "LegalCopyright" "ViperBar contributors, MIT"
+VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 kaonis, GPL-3.0-only"
 
 !include "MUI2.nsh"
 !include "LogicLib.nsh"

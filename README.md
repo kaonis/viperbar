@@ -10,7 +10,7 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
   <a href="https://github.com/kaonis/viperbar/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kaonis/viperbar/ci.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=tests" alt="macOS tests and packaging"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-263342?style=flat-square&logo=apple" alt="macOS 13 or later">
   <img src="https://img.shields.io/badge/Universal_2-Apple_Silicon_%2B_Intel-316c97?style=flat-square" alt="Universal 2 for Apple Silicon and Intel">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-476171?style=flat-square" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--only-476171?style=flat-square" alt="GPL-3.0-only license"></a>
   <a href="docs/adding-a-mouse.md"><img src="https://img.shields.io/badge/mouse_drivers-PRs_welcome-8b5cc7?style=flat-square&logo=swift&logoColor=white" alt="Mouse driver contributions welcome"></a>
 </p>
 
@@ -28,7 +28,7 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
 ## Get playing
 
 1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — [Grab the preview](docs/windows.md) and run **ViperBar Setup** or go portable with the ZIP.
-2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading.
+2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading. On Windows, either mouse button opens the panel.
 3. Match your setup in **Settings**. Pick a black or white shell, add grip tape or turn on low battery alerts. On Windows, you can swap the tray mouse for the battery number.
 
 Both Mac downloads run on Apple Silicon and Intel with macOS 13+. They’re **ad hoc signed and not notarized by Apple**. [Verify a download](docs/mac.md#verify-a-download) or [build from source](docs/mac.md#build-from-source).
@@ -56,4 +56,6 @@ The Viper V4 Pro is our first supported mouse. Got another Razer or a different 
 
 Ever had to hunt for a cable mid-match? If ViperBar saved you the scramble, a coffee helps me test more mice and receivers.
 
-Thanks to the [OpenRazer community](https://github.com/openrazer/openrazer/issues/2760) for documenting the protocol. ViperBar is [MIT licensed](LICENSE) and independent of Razer.
+ViperBar is [GPL-3.0-only](LICENSE). New packages include the matching source. The original [Mac v1.0.0](https://github.com/kaonis/viperbar/releases/tag/v1.0.0) and [earlier MIT builds](https://github.com/kaonis/viperbar/blob/8e97555/LICENSE) keep their original terms.
+
+Thanks to the [OpenRazer community](https://github.com/openrazer/openrazer/issues/2760) for documenting the protocol. ViperBar is independent of Razer.
