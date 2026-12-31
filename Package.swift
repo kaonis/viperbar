@@ -22,6 +22,7 @@ let package = Package(
 #if os(macOS)
     package.products.append(.executable(name: "ViperBar", targets: ["ViperBar"]))
     package.targets.append(.executableTarget(name: "ViperBar", dependencies: ["ViperCore"]))
+    package.targets.append(.testTarget(name: "MacAppTests", dependencies: ["ViperBar", "ViperCore"]))
 #elseif os(Windows)
     func windowsLibraries(_ names: String...) -> [LinkerSetting] {
         names.map { .linkedLibrary($0, .when(platforms: [.windows])) }

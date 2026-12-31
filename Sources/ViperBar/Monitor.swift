@@ -23,13 +23,19 @@ final class Monitor: NSObject, ObservableObject {
     private let preferences: Preferences
     private var observer: USBObserver?
     private var timer: Timer?
+    var nextCheck: Date? { timer?.isValid == true ? timer?.fireDate : nil }
+    private let read: @Sendable () -> Result<Battery, ReadError>
     private var gate = ReadGate()
     private var failures = 0
     private var pauses: Set<Pause> = []
     private enum Pause { case sleep, display, session }
 
-    init(_ preferences: Preferences) {
+    init(
+        _ preferences: Preferences,
+        read: @escaping @Sendable () -> Result<Battery, ReadError> = MouseDevice.read
+    ) {
         self.preferences = preferences
+        self.read = read
     }
 
     func start() {
@@ -116,7 +122,7 @@ final class Monitor: NSObject, ObservableObject {
         refreshing = true
         onChange?()
         Task {
-            let reading = await Task.detached(priority: .utility) { MouseDevice.read() }.value
+            let reading = await Task.detached(priority: .utility, operation: read).value
             refreshing = false
             switch gate.finish() {
             case .discard: return

@@ -33,7 +33,7 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
 
 1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — Run **ViperBar Setup** or [go portable](docs/windows.md). The [Windows beta](https://github.com/kaonis/viperbar/releases/tag/v1.1.0-beta.1) is unsigned. A [Microsoft Store build](docs/windows.md#microsoft-store) is in testing.
 2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading. On Windows, either mouse button opens the panel.
-3. Match your setup in **Settings**. Pick a black or white shell, add grip tape or turn on low battery alerts. On Windows, you can swap the tray mouse for the battery number.
+3. Make it yours in **Settings**. Pick a black or white mouse, add grip tape or switch to just the battery number. On Mac you can [show both](docs/mac.md#match-your-setup).
 
 Both Mac downloads run on Apple Silicon and Intel with macOS 13+. They’re **ad hoc signed and not notarized by Apple**. [Verify a download](docs/mac.md#verify-a-download) or [build from source](docs/mac.md#build-from-source).
 
@@ -60,7 +60,7 @@ The Viper V4 Pro is our first supported mouse. Got another Razer or a different 
 [![Support ViperBar on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_ViperBar-ff5e5b?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/harrykaonis)
 <!-- funding:end -->
 
-Ever had to hunt for a cable mid-match? If ViperBar saved you the scramble, a coffee helps me test more mice and receivers.
+Ever had to hunt for a cable mid-match? A coffee helps me test more mice and receivers. You’ll also find both links in **About ViperBar** on Mac and in the Windows GitHub builds.
 
 ViperBar is [GPL-3.0-only](LICENSE). New packages include the matching source. The original [Mac v1.0.0](https://github.com/kaonis/viperbar/releases/tag/v1.0.0) and [earlier MIT builds](https://github.com/kaonis/viperbar/blob/8e97555/LICENSE) keep their original terms.
 

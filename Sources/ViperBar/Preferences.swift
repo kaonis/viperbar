@@ -3,9 +3,22 @@ import ServiceManagement
 import UserNotifications
 import ViperCore
 
+enum MenuBarStyle: String, CaseIterable {
+    case mouse, both, percentage
+
+    init(saved: String?, legacyPercent: Bool) {
+        self = saved.flatMap(Self.init(rawValue:)) ?? (legacyPercent ? .both : .mouse)
+    }
+
+    func presentation(percent: Int?) -> (mouse: Bool, title: String) {
+        guard let percent, self != .mouse else { return (true, "") }
+        return (self == .both, (self == .both ? " " : "") + "\(percent)%")
+    }
+}
+
 @MainActor
 final class Preferences: ObservableObject {
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
     var onDisplayChange: (() -> Void)?
     var onScheduleChange: (() -> Void)?
     var onAlertChange: (() -> Void)?
@@ -22,9 +35,9 @@ final class Preferences: ObservableObject {
             onDisplayChange?()
         }
     }
-    @Published var showPercent: Bool {
+    @Published var menuBarStyle: MenuBarStyle {
         didSet {
-            defaults.set(showPercent, forKey: "showPercent")
+            defaults.set(menuBarStyle.rawValue, forKey: "menuBarStyle")
             onDisplayChange?()
         }
     }
@@ -54,11 +67,14 @@ final class Preferences: ObservableObject {
     private var latches: Set<String>
     static let thresholds = [10, 15, 20, 25, 30]
 
-    init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         defaults.register(defaults: ["showPercent": true, "threshold": 20])
         shell = ShellColor(rawValue: defaults.string(forKey: "shell") ?? "") ?? .black
         grips = defaults.bool(forKey: "grips")
-        showPercent = defaults.bool(forKey: "showPercent")
+        menuBarStyle = MenuBarStyle(
+            saved: defaults.string(forKey: "menuBarStyle"),
+            legacyPercent: defaults.bool(forKey: "showPercent"))
         pace = RefreshPolicy.Pace(rawValue: defaults.integer(forKey: "pace")) ?? .relaxed
         let saved = defaults.integer(forKey: "threshold")
         threshold = Self.thresholds.contains(saved) ? saved : 20
