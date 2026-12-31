@@ -77,6 +77,12 @@ Checks default to 10 minutes on battery or full, 3 while charging. The 5 and 30 
 
 For a [hardware report](https://github.com/kaonis/viperbar/issues/new?template=mouse.yml), include the build's `REVISION`, Windows version, architecture, connection and CLI result. Leave out usernames, serial numbers, device paths and unrelated logs.
 
+## Microsoft Store
+
+The Store build is in testing. For now, use the GitHub downloads above. The Store edition uses **Settings → Manage startup in Windows**. Launch the app once, then switch ViperBar on in **Startup apps** if you want it to start at sign-in. Its **About** panel links to the repository, privacy policy and issue tracker. The GitHub builds keep the optional support links.
+
+The MSIX targets Windows 10 version 2004 or later and Windows 11 on x64 and ARM64. It includes the tray app and the `viper-battery.exe` command alias. See [Store packaging and validation](https://github.com/kaonis/viperbar/tree/main/packaging/windows/store) for build instructions.
+
 ## Build from source
 
 Use [Swift for Windows](https://www.swift.org/install/windows/) with the matching Visual Studio C++ tools, Windows SDK and PowerShell 7. CI uses Swift 6.4.4. From the repository root, run `./scripts/test-windows.ps1` and `./scripts/package-windows.ps1`. Packaging checks the pinned runtime notices and [NSIS](https://nsis.sourceforge.io/Download) 3.13 archive and writes the installer, ZIP and their SHA-256 files under `dist/windows-<arch>`.

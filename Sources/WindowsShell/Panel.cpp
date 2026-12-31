@@ -29,6 +29,7 @@ Item items[] = {
     {Preferences, Pace+10, L"10 min", 208, 142, 58, 32},
     {Preferences, Pace+30, L"30 min", 270, 142, 58, 32},
     {Preferences, Launch, L"Start at sign-in", 16, 180, 312, 38},
+    {Preferences, StartupApps, L"Manage startup in Windows", 16, 180, 312, 38},
     {Preferences, Alerts, L"Low battery alerts", 16, 228, 312, 38},
     {Preferences, Threshold+10, L"10%", 16, 293, 58, 34},
     {Preferences, Threshold+15, L"15%", 79, 293, 58, 34},
@@ -39,7 +40,14 @@ Item items[] = {
     {Info, Repository, L"View on GitHub", 16, 158, 312, 39},
     {Info, Sponsors, L"GitHub Sponsors", 16, 285, 174, 42},
     {Info, Coffee, L"Ko-fi", 198, 285, 130, 42},
+    {Info, Privacy, L"Privacy policy", 16, 285, 174, 42},
+    {Info, ReportIssue, L"Issues", 198, 285, 130, 42},
 };
+bool available(UINT id) {
+    if (id == Launch || id == Sponsors || id == Coffee) return !shell.packaged;
+    if (id == StartupApps || id == Privacy || id == ReportIssue) return shell.packaged;
+    return true;
+}
 HWND panel, hot;
 Page page;
 float scale;
@@ -181,11 +189,15 @@ void content(Graphics &g) {
     label(g,version,102,94,225,22,13,secondary());
     label(g,L"\x00A9 2026 kaonis   \x00B7   GPL-3.0-only",102,116,227,23,13,secondary());
     rule(g,216);
-    label(g,L"Support ViperBar",16,226,312,27,16,ink(),true);
-    label(g,L"Help keep ViperBar free and open source.",16,251,312,22,13,secondary());
+    label(g,shell.packaged ? L"Privacy and support" : L"Support ViperBar",16,226,312,27,16,ink(),true);
+    label(g,shell.packaged ? L"Battery readings stay on this PC." : L"Help keep ViperBar free and open source.",
+          16,251,312,22,13,secondary());
 }
 
-bool link(UINT id) { return id == Repository || id == Sponsors || id == Coffee; }
+bool link(UINT id) {
+    return id == Repository || id == Sponsors || id == Coffee ||
+           id == StartupApps || id == Privacy || id == ReportIssue;
+}
 
 bool toggle(UINT id) { return id == White || id == Grips || id == Number || id == Alerts || id == Launch; }
 bool selected(UINT id) {
@@ -215,7 +227,7 @@ void paintItem(Graphics &g, const Item &item, UINT state) {
         base = hover ? pair(0x305B4E,0xBCE7DA) : tint();
         text = accent();
     } else if (link(id)) {
-        if (id == Repository) {
+        if (id == Repository || id == StartupApps) {
             base = hover ? pair(0x305B4E,0xBCE7DA) : tint();
             text = accent();
         } else if (!hover) base = pair(0x292F35,0xE9EEF1);
@@ -233,7 +245,7 @@ void paintItem(Graphics &g, const Item &item, UINT state) {
         roundBox(g,active ? w-21 : w-37,h/2-7,14,14,7,
                  active && !light ? surface() : color(0xFFFFFF));
     } else if (link(id)) {
-        if (id == Repository) {
+        if (id != Sponsors && id != Coffee) {
             label(g,title,13,0,w-45,h,14,text,true);
         } else {
             bool heart = id == Sponsors;
@@ -287,6 +299,7 @@ void changePage(Page next) {
     hot = NULL;
     HWND first = NULL;
     for (auto &item : items) {
+        if (!item.button) continue;
         ShowWindow(item.button, item.page == next ? SW_SHOWNA : SW_HIDE);
         if (!first && item.page == next) first = item.button;
     }
@@ -398,12 +411,12 @@ BOOL panelKey(MSG *message) {
 void updatePanel(void) {
     if (!panel) return;
     light = lightTheme(L"AppsUseLightTheme");
-    login = page == Preferences ? startup() : 0;
+    login = page == Preferences && !shell.packaged ? startup() : 0;
     WCHAR title[300];
     StringCchPrintfW(title,ARRAYSIZE(title),L"%s  %s",shell.summary,shell.detail);
     SetWindowTextW(panel,page == Preferences ? L"ViperBar settings" : page == Info ? L"About ViperBar" : title);
     for (auto &item : items) {
-        if (item.page != page) continue;
+        if (item.page != page || !item.button) continue;
         if (toggle(item.id) || item.id > Pace) {
             StringCchPrintfW(title,ARRAYSIZE(title),L"%s, %s",item.label,
                              selected(item.id) ? L"on" : L"off");
@@ -456,6 +469,7 @@ BOOL showPanel(POINT anchor, BOOL keyboard) {
         if (region && !SetWindowRgn(panel,region,FALSE)) DeleteObject(region);
     }
     for (auto &item : items) {
+        if (!available(item.id)) { item.button = NULL; continue; }
         item.button = CreateWindowW(L"BUTTON",item.label,WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
                                     px(item.x),px(item.y),px(item.w),px(item.h),panel,
                                     reinterpret_cast<HMENU>(UINT_PTR(item.id)),cls.hInstance,NULL);

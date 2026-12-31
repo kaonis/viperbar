@@ -8,6 +8,16 @@ if ($LASTEXITCODE) { throw 'Could not compile HID tests' }
 & .build/hid-test.exe
 if ($LASTEXITCODE) { throw 'HID tests failed' }
 
+clang -I Sources/WindowsShell/include -c Sources/WindowsShell/Icon.c -o .build/shell-test-icon.obj
+if ($LASTEXITCODE) { throw 'Could not compile shell icon' }
+clang++ -std=c++17 -I Sources/WindowsShell/include Tests/WindowsShellTests/PanelTests.cpp `
+    Sources/WindowsShell/Glyph.cpp .build/shell-test-icon.obj -o .build/shell-test.exe `
+    -lgdi32 -luser32 -ladvapi32 -lcomctl32 -ldwmapi -lgdiplus
+if ($LASTEXITCODE) { throw 'Could not compile shell tests' }
+& .build/shell-test.exe
+if ($LASTEXITCODE) { throw "Panel test failed ($LASTEXITCODE)" }
+Write-Output 'Verified packaged and standalone panel controls and link routing.'
+
 $fixture = Join-Path ([IO.Path]::GetTempPath()) "viper-$([guid]::NewGuid())"
 New-Item -ItemType Directory -Path $fixture | Out-Null
 try {
