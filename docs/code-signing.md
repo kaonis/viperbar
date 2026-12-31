@@ -26,8 +26,24 @@ Signed releases must pass the [Windows package checks](windows.md#test-matrix) a
 
 ## Privacy policy
 
-ViperBar reads battery and charging status locally. It does not collect usage analytics, record input or send device identifiers or readings to a server. Settings and alert preferences stay on your computer. An optional sign-in entry starts the app locally.
+ViperBar and its command-line tool read your mouse battery locally. They work without an account. They do not record mouse or keyboard input, collect usage analytics, or send device identifiers or readings to the developer, advertisers or other servers.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-Choosing a project or support link opens your browser. Those sites apply their own privacy policies, including [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and [Ko-fi](https://ko-fi.com/privacy). Donations are optional and unlock no features.
+### What the Windows app accesses
+
+- **Finding your mouse.** Windows supplies device interface paths and USB device identifiers when ViperBar checks connected devices. These can distinguish individual devices. ViperBar uses them in memory to match the vendor, model and interface and open the supported mouse or receiver. It does not log the paths, save a device list or include these identifiers in command output.
+- **Showing the battery.** ViperBar requests the battery level and charging state. The tray displays the latest reading, connection type and check time. The command-line tool writes its result to your terminal. Neither keeps a history. If you enable alerts, Windows receives the low battery notification for display and may retain it in Notification Center.
+- **Scheduling checks.** The app uses Windows device changes, display and power state, and session events such as lock and unlock to pause or resume checks. These events are not logged.
+
+### Storage and controls
+
+The Windows app saves appearance, refresh interval, alert preferences and a flag to avoid duplicate alerts in the current user's registry settings. Windows controls access through your user profile. The Microsoft Store edition uses a Windows startup task if you enable it. Your own Windows backup settings may apply.
+
+Open the tray panel to inspect the reading and **Settings** to review or change preferences and turn alerts off. Use **Startup apps** in Windows to manage sign-in for the Store edition. Choose **Exit** to stop monitoring and release the in-memory reading. You can dismiss notifications in Windows. To clear Store app data, use **Reset** in the app's advanced options if available, or uninstall the Store app. For other Windows downloads, see the [removal instructions](windows.md).
+
+### Links and support
+
+Opening a project or support link is optional. Your browser contacts the selected website, which can receive ordinary web request information such as your IP address. ViperBar does not attach battery data or device identifiers to links. See the privacy policies for [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) and, for downloads that offer donations, [Ko-fi](https://ko-fi.com/privacy). Donations are optional and unlock no features.
+
+For questions about this policy, contact the maintainer through [ViperBar issues](https://github.com/kaonis/viperbar/issues). Issues are public. Keep personal information, serial numbers and device paths out of reports.
