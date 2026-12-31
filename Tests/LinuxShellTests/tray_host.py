@@ -143,6 +143,30 @@ def check_mouse(home, process, labels, click):
     print("Verified simulated receiver, cable priority, return to wireless and unplug in the tray.")
 
 
+def check_panel(item, process, click):
+    """Activate the real tray item and check only the windows on our private Xvfb."""
+    from Xlib import X, display
+
+    connection = display.Display()
+
+    def visible():
+        return [window.get_wm_name() for window in connection.screen().root.query_tree().children
+                if window.get_attributes().map_state == X.IsViewable]
+
+    try:
+        assert "ViperBar" not in visible()
+        for expected in (True, False):
+            dbus.Interface(item, ITEM).Activate(dbus.Int32(20), dbus.Int32(5))
+            wait_for(lambda: ("ViperBar" in visible()) == expected, process)
+        click("Settings…")
+        wait_for(lambda: "ViperBar Settings" in visible(), process)
+        click("About ViperBar")
+        wait_for(lambda: "About ViperBar" in visible(), process)
+        print("Verified tray click to open, second click to close, Settings and About.")
+    finally:
+        connection.close()
+
+
 def check(bus, registrations, process, binary, home):
     rows = wait_for(lambda: registrations.read_text().splitlines(), process)
     service, path = rows[0].split()
@@ -199,6 +223,8 @@ def check(bus, registrations, process, binary, home):
     login.SimulateSleep(False)
     wait_for(disconnected, process)
     print("Verified pause while locked, overlapping suspend and one settled resume.")
+    if os.getenv("QT_QPA_PLATFORM") == "xcb":
+        check_panel(item, process, click)
     for flag in ("--settings", "--about"):
         subprocess.run([binary, flag], check=True, timeout=4)
     assert len(registrations.read_text().splitlines()) == 1, "Second instance registered another tray item"
