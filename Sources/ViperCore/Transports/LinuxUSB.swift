@@ -1,9 +1,9 @@
 #if os(Linux)
+    import FoundationEssentials
     #if canImport(Musl)
-        import FoundationEssentials
         import Musl
     #else
-        import Foundation
+        import Glibc
     #endif
     import USBTransport
 

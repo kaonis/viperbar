@@ -1,5 +1,7 @@
 #if canImport(Musl)
     import Musl
+#elseif os(Linux)
+    import Glibc
 #elseif os(Windows)
     import WindowsHID
 #else
@@ -25,7 +27,7 @@ struct HIDFeatureChannel: FeatureChannel {
             guard try device.setFeature(request) == request.count else { throw .invalidReply }
         }
         if delayMS > 0 {
-            #if canImport(Musl)
+            #if os(Linux)
                 guard usleep(UInt32(delayMS) * 1000) == 0 else { throw .unavailable }
             #elseif os(Windows)
                 viper_delay(delayMS)

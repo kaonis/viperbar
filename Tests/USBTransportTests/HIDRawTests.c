@@ -52,6 +52,7 @@ int main(void) {
     info.bustype = BUS_USB;
     int fd = viper_hid_open("/dev/null", maj, min, 0x1532, 0x00e6);
     assert(fd >= 0 && (fcntl(fd, F_GETFD) & FD_CLOEXEC));
+    assert(viper_hid_open("/dev/null", maj, min, 0x1532, 0x00e6) == -EBUSY);
     uint8_t query[91] = { [2] = 31, [8] = 128 }, reply[91] = {0};
     assert(viper_hid_set(fd, query, 1) == -EINVAL);
     assert(viper_hid_get(fd, reply, 1026) == -EINVAL);
@@ -60,5 +61,8 @@ int main(void) {
     assert(sets == 1 && gets == 1 && reply[1] == 2);
     viper_hid_close(fd);
     assert(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
+    fd = viper_hid_open("/dev/null", maj, min, 0x1532, 0x00e6);
+    assert(fd >= 0);
+    viper_hid_close(fd);
     return 0;
 }

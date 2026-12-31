@@ -1,6 +1,6 @@
 # How ViperBar works
 
-The macOS app and the cross-platform CLI are separate SwiftPM executables. They share the same synchronous reader. Each sample opens a short-lived connection, reads two values and releases all USB objects. The app runs this work on a utility task. Rendering and preferences stay on the main actor. The CLI has no event loop or persistent process.
+The desktop apps and CLI share one Swift reader. Each sample opens a short-lived connection, reads two values and releases all USB objects. The Mac app runs this work on a utility task. The Windows and Linux tray apps use a worker thread and return the result to the UI thread. The CLI reads once and exits.
 
 ## Adding another mouse
 
@@ -23,6 +23,12 @@ Identifiers are hexadecimal. [MouseDevice](../Sources/ViperCore/Device.swift) tr
 
 ### Linux and SteamOS
 
+The [Qt shell](../Sources/LinuxShell/Desktop.cpp) runs the same [Swift controller](../Sources/ViperTray/main.swift) and [monitor](../Sources/ViperCore/TrayMonitor.swift) as Windows. The [C interface](../Sources/TrayAPI/TrayAPI.h) passes UI events and the requested one-shot delay. The shell uses [QSystemTrayIcon](https://doc.qt.io/qt-6/qsystemtrayicon.html) with a standard context menu, a cached battery panel and a window fallback. A second launch contacts the existing session-bus owner. No periodic helper process runs.
+
+[Desktop events](../Sources/LinuxShell/Events.cpp) watch hidraw via a socket notifier. The Swift catalog supplies the supported IDs and interfaces. A startup snapshot lets us recognize removal after the USB parent is gone. One second of quiet after a change triggers a fresh reading. The worker holds a nonblocking advisory lock on its descriptor for the whole sample so a concurrent ViperBar CLI invocation cannot consume a tray reply.
+
+The shell listens for [logind](https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html) sleep, session and lock events, the desktop screensaver and [power profile changes](https://upower.pages.freedesktop.org/power-profiles-daemon/gdbus-org.freedesktop.UPower.PowerProfiles.html). The available signals depend on the desktop. Each pause source must clear before monitoring resumes. The manual power saver and the system setting share one flag.
+
 [LinuxUSB](../Sources/ViperCore/Transports/LinuxUSB.swift) takes one snapshot under `/sys/class/hidraw`. It resolves sysfs links, walks to the USB interface, and matches the interface number and USB IDs. [HIDRaw.c](../Sources/USBTransport/HIDRaw.c) checks the opened character device's major and minor numbers and verifies the USB bus and IDs through `HIDIOCGRAWINFO`. A second identity check catches reused paths before the first feature request. No kernel driver is detached. Linux controls the synchronous ioctl timeout.
 
 [HIDFeatureChannel](../Sources/ViperCore/Transports/HIDFeatureChannel.swift) adapts feature APIs with an explicit report-ID byte. The USB hidraw buffer for this model is 91 bytes. Byte zero holds the zero report ID. The remaining 90 bytes are the driver payload. The [Linux usbhid driver](https://github.com/torvalds/linux/blob/master/drivers/hid/usbhid/hid-core.c) counts the ID in the return length on both transfers. Reject a short read, a short write or a changed report ID. Other ports with the same framing can implement `HIDDevice` and reuse [the tests](../Tests/ViperCoreTests/HIDFeatureTests.swift).
@@ -33,7 +39,7 @@ Identifiers are hexadecimal. [MouseDevice](../Sources/ViperCore/Device.swift) tr
 
 A thread owns the named mutex across both queries, including delays and retries. The caller waits up to 3.5 seconds including at most one second for the mutex. After a timeout, cancellation is advisory. The worker retains its sample, buffers, mutex and handle through completion. Later opens cannot interleave with a stalled sample.
 
-The Windows tray uses a hidden top-level window for HID interface announcements, power, session and Explorer messages. A path hint only triggers a fresh scan. [WindowsMonitor](../Sources/ViperCore/WindowsMonitor.swift) invalidates stale samples and resets a one-second settling timer. It shares the Mac refresh, read and alert policies. Menu opening uses the cached result. See the [Windows test matrix](windows.md#test-matrix).
+The Windows tray uses a hidden top-level window for HID interface announcements, power, session and Explorer messages. A path hint only triggers a fresh scan. [TrayMonitor](../Sources/ViperCore/TrayMonitor.swift) invalidates stale samples and resets a one-second settling timer. It shares the Mac refresh, read and alert policies. Menu opening uses the cached result. See the [Windows test matrix](windows.md#test-matrix).
 
 ### Shared protocol
 
@@ -53,4 +59,4 @@ The per-model alert latch survives app restarts in UserDefaults. The user can op
 
 The cable and receiver were tested on an Apple Silicon Mac. Both CLI slices were exercised there, including Intel under Rosetta. CI builds the two executables and verifies the extracted archives on Intel and Apple Silicon runners without a physical mouse. Unit tests cover the protocol, battery conversion, scheduling, alert hysteresis, stale results and menu click handling. Actual wakeups, Gatekeeper, login approval and notification delivery depend on the host. See the [manual checklist](../CONTRIBUTING.md).
 
-The x86-64 and ARM64 jobs test the Linux ioctl adapter, build a static executable and exercise the packaged CLI as an unprivileged user. A [second build](../Tests/USBTransportTests/static-cli.sh) substitutes a simulated mouse in a temporary copy of the package. It checks JSON, charging, errors and USB switching. Only the original binary goes into the archive. The [real-device checklist](linux.md#help-verify-hardware) is still open for Linux and SteamOS.
+The x86-64 and ARM64 jobs test the Linux ioctl adapter and run the packaged CLI as an unprivileged user. [Qt tests](../Tests/LinuxShellTests/DesktopTests.cpp) cover the panel, shortcuts, settings, alerts and events. A [test tray host](../Tests/LinuxShellTests/tray_host.py) runs the extracted app on private X11 and Wayland displays. Separate test builds of the [CLI](../Tests/USBTransportTests/static-cli.sh) and [tray](../scripts/test-linux-tray.sh) use a simulated mouse to check charging, USB switching and unplugging. Only the original binaries ship. The [real-device checklist](linux.md#help-verify-hardware) is still open.

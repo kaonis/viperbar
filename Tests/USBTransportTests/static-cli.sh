@@ -16,11 +16,11 @@ check() {
     if [[ "$expected" == 0 ]]; then output=out; empty=err; fi
     chroot --userspec=65534:65534 "$sandbox" /viper-battery "$@" \
         > "$sandbox/out" 2> "$sandbox/err" || rc=$?
-    test "$rc" = "$expected" && test ! -s "$sandbox/$empty" && grep -Fq "$message" "$sandbox/$output" || {
+    if [[ "$rc" != "$expected" || -s "$sandbox/$empty" ]] || ! grep -Fq "$message" "$sandbox/$output"; then
         cat "$sandbox/out" "$sandbox/err" >&2
         echo "Expected exit $expected with '$message', got $rc" >&2
         exit 1
-    }
+    fi
 }
 
 # Without /proc/self/maps the static Swift runtime can lose even argv[0].

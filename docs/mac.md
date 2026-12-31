@@ -1,6 +1,6 @@
 # ViperBar on macOS
 
-[Download the Mac app](https://github.com/kaonis/viperbar/releases/latest/download/ViperBar-universal.zip) for macOS 13 or later. Apple Silicon and Intel use the same ZIP. Unzip it, move ViperBar to Applications and open it. Connect your Viper V4 Pro by USB or with the HyperSpeed receiver.
+[Download the Mac app](https://github.com/kaonis/viperbar/releases/download/macos-v1.1.0/ViperBar-universal.zip) for macOS 13 or later. Apple Silicon and Intel use the same ZIP. Unzip it, move ViperBar to Applications and open it. Connect your Viper V4 Pro by USB or with the HyperSpeed receiver.
 
 The app lives in your menu bar, so it won’t show up in the Dock. Click its icon to see the last reading and timestamp. Click again, click outside or press Escape to close the menu. If both connections work, ViperBar uses the cable.
 
@@ -45,7 +45,7 @@ Low Power Mode doubles these intervals. **Refresh Now** runs a check on demand. 
 
 ## Verify a download
 
-Save [SHA256SUMS](https://github.com/kaonis/viperbar/releases/latest/download/SHA256SUMS) from the same release alongside the ZIP. Run the command for your ZIP in that folder and look for `OK`.
+Save [SHA256SUMS](https://github.com/kaonis/viperbar/releases/download/macos-v1.1.0/SHA256SUMS) from the same release alongside the ZIP. Run the command for your ZIP in that folder and look for `OK`.
 
 ```sh
 grep ' ViperBar-universal.zip$' SHA256SUMS | shasum -a 256 -c -

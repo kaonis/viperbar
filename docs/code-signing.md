@@ -30,6 +30,12 @@ ViperBar and its command-line tool read your mouse battery locally. They work wi
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
+### Mac and Linux
+
+The Mac menu bar app uses IOKit. The Linux tray uses sysfs, udev and the matching hidraw interface. Both watch for USB and desktop power events to decide when to check the mouse. Neither keeps a history of readings.
+
+Appearance, the refresh interval and alert preferences stay in your Mac user defaults or your [Linux settings file](linux.md#setup-and-removal). A saved flag prevents repeat alerts. Your desktop may keep delivered notifications. You can turn off alerts and login startup in **Settings**. On Linux, enabling a launcher or login entry saves the path to the app in a per-user desktop file. Choose **Quit ViperBar** to stop monitoring.
+
 ### What the Windows app accesses
 
 - **Finding your mouse.** Windows supplies device interface paths and USB device identifiers when ViperBar checks connected devices. These can distinguish individual devices. ViperBar uses them in memory to match the vendor, model and interface and open the supported mouse or receiver. It does not log the paths, save a device list or include these identifiers in command output.

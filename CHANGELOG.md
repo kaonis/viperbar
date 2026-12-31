@@ -2,10 +2,16 @@
 
 ## Unreleased
 
-- Preview a standalone Linux battery CLI for x86-64 and ARM64, including a SteamOS Desktop Mode test guide. Physical Linux testing is still needed.
 - Share device selection and test HID feature framing independently of the operating system.
 - Register each mouse once for USB discovery, battery reads and display in the app and CLI.
 - Add a driver interface, scripted fixtures, a model request form and a guide for hardware testers.
+
+## 1.1.0-preview.1 · Linux and SteamOS Desktop Mode
+
+- Check your mouse from a native Qt 6 tray app or a standalone CLI on x86-64 and ARM64.
+- Share the Windows tray scheduler. Watch USB and desktop events, pause on sleep and stop polling when disconnected.
+- Choose a mouse or number, grip tapes, energy saver, alerts and optional launcher or login shortcuts.
+- Exercise the tray on X11 and Wayland in CI. Physical mouse and Steam Deck feedback is welcome.
 
 ## 1.1.0 · macOS
 

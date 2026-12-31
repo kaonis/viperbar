@@ -1,4 +1,4 @@
-name: Linux CLI
+name: Linux tray and CLI
 on:
   push:
     branches: [main]
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Linux CLI (${{ matrix.arch }})
+    name: Linux tray and CLI (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:
@@ -31,25 +31,38 @@ jobs:
           persist-credentials: false
       - name: Validate the optional device rule
         run: udevadm verify packaging/linux/70-viperbar.rules
-      - name: Test and package a standalone CLI
+      - name: Fetch and verify the static Swift SDK
         env:
-          SWIFT_IMAGE: swift:6.4.4-noble@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
           SWIFT_SDK: https://download.swift.org/swift-6.4.4-release/static-sdk/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE_static-linux-0.1.0.artifactbundle.tar.gz
           SDK_CHECKSUM: 3360d7f1266fa76c74dd5ab91faab000486d536b3fcebea7166e36580c398e2c
         run: |
           test "$(uname -m)" = "${{ matrix.arch }}"
-          curl --fail --location --retry 3 "$SWIFT_SDK" -o "$RUNNER_TEMP/sdk.artifactbundle.tar.gz"
+          curl --fail --location --connect-timeout 20 --max-time 180 --retry 2 \
+            --speed-time 45 --speed-limit 32768 "$SWIFT_SDK" -o "$RUNNER_TEMP/sdk.artifactbundle.tar.gz"
           echo "$SDK_CHECKSUM  $RUNNER_TEMP/sdk.artifactbundle.tar.gz" | sha256sum --check
-          docker run --rm --network none --env CI=true --env GITHUB_SHA \
+      - name: Prepare the Qt and Swift builder
+        run: docker build --progress plain -t viperbar-linux:ci packaging/linux
+      - name: Test and package the Qt tray and standalone CLI offline
+        run: |
+          docker run --rm --init --network none --env CI=true --env GITHUB_SHA \
             --volume "$PWD:/src" --workdir /src \
             --volume "$RUNNER_TEMP/sdk.artifactbundle.tar.gz:/tmp/sdk.artifactbundle.tar.gz:ro" \
-            "$SWIFT_IMAGE" bash -ec '
+            viperbar-linux:ci bash -ec '
               swift --version
               ./scripts/test-linux.sh
               swift sdk install /tmp/sdk.artifactbundle.tar.gz
-              ./scripts/package-linux.sh
+              ./scripts/package-linux.sh --desktop
             '
-      - name: Save main branch test builds
+      - name: Save the desktop preview
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ViperBar-linux-${{ matrix.arch }}-preview
+          path: dist/linux-tray-${{ matrix.arch }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Save the standalone CLI preview
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
