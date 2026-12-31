@@ -19,6 +19,9 @@ try {
         if (!$archive.GetEntry("ViperBar/$file")) { throw "Missing source file $file" }
     }
 } finally { $archive.Dispose() }
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    & "$PSScriptRoot/package-store.ps1" -Trial -Directory $Directory -Arch $arch
+}
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;

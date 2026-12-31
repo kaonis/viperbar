@@ -1,4 +1,5 @@
 #include "Shell.h"
+#include <appmodel.h>
 
 static const WCHAR prefs[] = L"Software\\ViperBar";
 static const WCHAR run[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -15,6 +16,8 @@ void saveValue(const WCHAR *name, DWORD value) {
 }
 
 void loadSettings(void) {
+    UINT32 length = 0;
+    shell.packaged = GetCurrentPackageFullName(&length, NULL) == ERROR_INSUFFICIENT_BUFFER;
     shell.white = setting(L"White", 0) == 1;
     shell.grips = setting(L"Grips", 0) == 1;
     shell.number = setting(L"Number", 0) == 1;
@@ -23,6 +26,7 @@ void loadSettings(void) {
     DWORD pace = setting(L"Pace", 10), threshold = setting(L"Threshold", 20);
     shell.options.pace = pace == 5 || pace == 30 ? pace : 10;
     shell.options.threshold = threshold >= 10 && threshold <= 30 && threshold % 5 == 0 ? threshold : 20;
+    if (shell.packaged) return; // Windows owns the startup task for MSIX.
     WCHAR path[MAX_PATH];
     DWORD n = GetModuleFileNameW(NULL, path, ARRAYSIZE(path));
     if (n && n < ARRAYSIZE(path)) StringCchPrintfW(command, ARRAYSIZE(command), L"\"%s\"", path);
@@ -32,7 +36,7 @@ void loadSettings(void) {
 int startup(void) {
     WCHAR value[ARRAYSIZE(command)];
     DWORD bytes = sizeof(value);
-    if (!command[0]) return -1;
+    if (shell.packaged || !command[0]) return -1;
     LSTATUS result = RegGetValueW(HKEY_CURRENT_USER, run, L"ViperBar", RRF_RT_REG_SZ, NULL, value, &bytes);
     if (result == ERROR_FILE_NOT_FOUND) return 0;
     return result == ERROR_SUCCESS && !_wcsicmp(value, command) ? 1 : -1;
@@ -50,6 +54,7 @@ void choose(UINT id) {
             if (!options->alerts) saveValue(L"Latched", options->latched = 0);
             break;
         case Launch: {
+            if (shell.packaged) return;
             int active = startup();
             if (active == 0)
                 RegSetKeyValueW(HKEY_CURRENT_USER, run, L"ViperBar", REG_SZ, command,
@@ -60,10 +65,17 @@ void choose(UINT id) {
                             L"Could not change startup", MB_OK | MB_ICONWARNING);
             return;
         }
-        case Repository: case Sponsors: case Coffee: {
-            const WCHAR *url = id == Repository ? L"https://github.com/kaonis/viperbar" :
-                               id == Sponsors ? L"https://github.com/sponsors/kaonis" :
-                                                L"https://ko-fi.com/harrykaonis";
+        case Repository: case Sponsors: case Coffee: case StartupApps: case Privacy: case ReportIssue: {
+            if (shell.packaged && (id == Sponsors || id == Coffee)) return;
+            const WCHAR *url;
+            switch (id) {
+                case StartupApps: url = L"ms-settings:startupapps"; break;
+                case Privacy: url = L"https://github.com/kaonis/viperbar/blob/main/docs/code-signing.md#privacy-policy"; break;
+                case ReportIssue: url = L"https://github.com/kaonis/viperbar/issues"; break;
+                case Sponsors: url = L"https://github.com/sponsors/kaonis"; break;
+                case Coffee: url = L"https://ko-fi.com/harrykaonis"; break;
+                default: url = L"https://github.com/kaonis/viperbar";
+            }
             if ((INT_PTR)ShellExecuteW(shell.window, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
                 MessageBoxW(shell.window, url, L"Could not open link", MB_OK | MB_ICONWARNING);
             return;
@@ -103,7 +115,8 @@ static HMENU settings(void) {
         option(threshold, Threshold + n, label, shell.options.threshold == n);
     }
     AppendMenuW(menu, MF_POPUP, (UINT_PTR)threshold, L"Alert &threshold");
-    option(menu, Launch, L"Start at sign-&in", startup() == 1);
+    if (shell.packaged) AppendMenuW(menu, MF_STRING, StartupApps, L"Manage &startup in Windows...");
+    else option(menu, Launch, L"Start at sign-&in", startup() == 1);
     return menu;
 }
 
@@ -124,8 +137,13 @@ void showMenu(POINT anchor, BOOL keyboard) {
     StringCchPrintfW(version, ARRAYSIZE(version), L"ViperBar %s  |  Windows preview", shell.version);
     AppendMenuW(about, MF_DISABLED, 0, version);
     AppendMenuW(about, MF_STRING, Repository, L"View on &GitHub");
-    AppendMenuW(about, MF_STRING, Sponsors, L"GitHub &Sponsors");
-    AppendMenuW(about, MF_STRING, Coffee, L"&Ko-fi");
+    if (shell.packaged) {
+        AppendMenuW(about, MF_STRING, Privacy, L"&Privacy policy");
+        AppendMenuW(about, MF_STRING, ReportIssue, L"&Issues");
+    } else {
+        AppendMenuW(about, MF_STRING, Sponsors, L"GitHub &Sponsors");
+        AppendMenuW(about, MF_STRING, Coffee, L"&Ko-fi");
+    }
     AppendMenuW(menu, MF_POPUP, (UINT_PTR)about, L"&About");
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
     AppendMenuW(menu, MF_STRING, ExitApp, L"E&xit");

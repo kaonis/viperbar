@@ -16,7 +16,7 @@ typedef struct {
     TrayOptions options;
     WCHAR summary[128], detail[128], version[32], stamp[24], model[64];
     int white, grips, percent, wired, charging, number;
-    BOOL reading;
+    BOOL reading, packaged;
 } Shell;
 
 extern Shell shell;
@@ -28,7 +28,8 @@ HICON mouseIcon(int size);
 void loadSettings(void);
 void saveValue(const WCHAR *name, DWORD value);
 enum { Refresh = 1, Black, White, Grips, Launch, Alerts, About, ExitApp, Number,
-       Settings, Back, Repository, Sponsors, Coffee, Pace = 100, Threshold = 200 };
+       Settings, Back, Repository, Sponsors, Coffee, StartupApps, Privacy, ReportIssue,
+       Pace = 100, Threshold = 200 };
 int startup(void);
 void choose(UINT id);
 void showMenu(POINT anchor, BOOL keyboard);
