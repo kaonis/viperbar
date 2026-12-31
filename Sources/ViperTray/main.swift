@@ -66,10 +66,12 @@ private final class Controller {
             let sample = Pending()
             pending = sample
             // The shell joins this worker before sending TrayComplete and on exit.
-            if tray_read({ pointer in
-                let sample = Unmanaged<Pending>.fromOpaque(pointer!).takeUnretainedValue()
-                sample.reading = MouseDevice.read()
-            }, Unmanaged.passUnretained(sample).toOpaque()) == 0 {
+            if tray_read(
+                { pointer in
+                    let sample = Unmanaged<Pending>.fromOpaque(pointer!).takeUnretainedValue()
+                    sample.reading = MouseDevice.read()
+                }, Unmanaged.passUnretained(sample).toOpaque()) == 0
+            {
                 return event(Int32(TrayComplete), 0, options)
             }
         }
@@ -85,7 +87,9 @@ private final class Controller {
 }
 
 private let controller = Controller()
-let status = tray_run(ViperVersion.current, { pointer, kind, value, options in
-    Unmanaged<Controller>.fromOpaque(pointer!).takeUnretainedValue().event(kind, value, options)
-}, Unmanaged.passUnretained(controller).toOpaque())
+let status = tray_run(
+    ViperVersion.current,
+    { pointer, kind, value, options in
+        Unmanaged<Controller>.fromOpaque(pointer!).takeUnretainedValue().event(kind, value, options)
+    }, Unmanaged.passUnretained(controller).toOpaque())
 exit(status)

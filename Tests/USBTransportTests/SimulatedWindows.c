@@ -7,8 +7,9 @@
 struct ViperHID { int wired, requests, command; };
 
 static int scenario(const char *name) {
-    const char *value = getenv("VIPER_FIXTURE");
-    return value && !strcmp(value, name);
+    char value[32];
+    DWORD size = GetEnvironmentVariableA("VIPER_FIXTURE", value, sizeof(value));
+    return size && size < sizeof(value) && !strcmp(value, name);
 }
 
 int viper_find(uint16_t vendor, uint16_t product, uint8_t number, ViperHID **out) {

@@ -33,23 +33,25 @@ function Get-TrayText {
 function Send-TrayEvent($message, $value = 0) {
     if (![ViperTest]::PostMessage($window, $message, $value, 0)) { throw 'Could not deliver test event' }
 }
-if ([ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value)) { throw 'Exit the existing tray app before verification' }
+if ([ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value) -ne [IntPtr]::Zero) {
+    throw 'Exit the existing tray app before verification'
+}
 $path = $env:PATH
 Push-Location $bin
 try {
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
     $help = & ./viper-battery.exe --help
     if ($LASTEXITCODE -or !($help -match 'Usage:')) { throw 'Packaged help failed' }
-    $version = & ./viper-battery.exe --version
-    if ($LASTEXITCODE -or !($version -match '^viper-battery ')) { throw 'Packaged version failed' }
     $output = & ./viper-battery.exe --json 2> error.txt
     if ($LASTEXITCODE -ne 2 -or $output -or !(Get-Content error.txt -Raw).Contains('Connect')) {
         throw 'Expected no hardware, exit 2 and empty stdout'
     }
+    $version = & ./viper-battery.exe --version
+    if ($LASTEXITCODE -or !($version -match '^viper-battery ')) { throw 'Packaged version failed' }
     $tray = Start-Process ./ViperBar.exe -WindowStyle Hidden -PassThru
     for ($i = 0; $i -lt 50; $i++) {
         $window = [ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value)
-        if ($window -and (Get-TrayText).Contains('Connect')) { break }
+        if ($window -ne [IntPtr]::Zero -and (Get-TrayText).Contains('Connect')) { break }
         Start-Sleep -Milliseconds 200
     }
     $owner = [uint32]0

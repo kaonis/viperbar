@@ -2,7 +2,8 @@
     /// Owned by the tray message loop. USB completion is delivered on that loop.
     package struct WindowsMonitor {
         package enum Action: Equatable {
-            case none, read, timer(Int?)
+            case none, read
+            case timer(Int?)
         }
 
         package private(set) var result: Result<Battery, ReadError>?

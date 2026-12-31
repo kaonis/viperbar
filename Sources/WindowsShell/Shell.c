@@ -22,6 +22,7 @@ int sendEvent(int kind, int value) {
 }
 
 static DWORD WINAPI readBattery(void *unused) {
+    (void)unused;
     work(argument);
     PostMessageW(shell.window, Complete, 0, 0);
     return 0;
@@ -51,7 +52,7 @@ void tray_timer(int milliseconds) {
 }
 
 void drawIcon(BOOL add) {
-    NOTIFYICONIDENTIFIER ident = {sizeof(ident), shell.window, 1};
+    NOTIFYICONIDENTIFIER ident = {.cbSize = sizeof(ident), .hWnd = shell.window, .uID = 1};
     RECT bounds;
     int size = GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForWindow(shell.window));
     if (SUCCEEDED(Shell_NotifyIconGetRect(&ident, &bounds)) && bounds.bottom > bounds.top)
@@ -195,7 +196,9 @@ int tray_run(const char *version, TrayCallback handler, void *context) {
     StringCchCopyW(shell.summary, ARRAYSIZE(shell.summary), L"ViperBar    Checking...");
     drawIcon(TRUE);
 
-    DEV_BROADCAST_DEVICEINTERFACE_W filter = {sizeof(filter), DBT_DEVTYP_DEVICEINTERFACE};
+    DEV_BROADCAST_DEVICEINTERFACE_W filter = {
+        .dbcc_size = sizeof(filter), .dbcc_devicetype = DBT_DEVTYP_DEVICEINTERFACE
+    };
     HidD_GetHidGuid(&filter.dbcc_classguid);
     HDEVNOTIFY usb = RegisterDeviceNotificationW(shell.window, &filter, DEVICE_NOTIFY_WINDOW_HANDLE);
     HPOWERNOTIFY display = RegisterPowerSettingNotification(shell.window, &GUID_CONSOLE_DISPLAY_STATE, 0);

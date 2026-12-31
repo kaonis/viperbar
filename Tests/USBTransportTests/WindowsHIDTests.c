@@ -54,6 +54,38 @@ static void copyValue(HIDP_VALUE_CAPS *out) { *out = value; }
 #define HidD_SetFeature(h,p,n) (++writes, TRUE)
 #define HidD_GetFeature(h,p,n) (TRUE)
 #include "../../Sources/WindowsHID/WindowsHID.c"
+#undef CloseHandle
+
+// Model a driver that ignores cancellation. The first caller must return,
+// but a second caller cannot acquire the sample lock or issue any query.
+typedef struct { HANDLE unblock, done; } Pending;
+
+static void stall(void *context, int status) {
+    Pending *pending = context;
+    assert(status == VIPER_OK);
+    uint8_t bytes[91] = {0};
+    assert(WaitForSingleObject(pending->unblock, 12000) == WAIT_OBJECT_0);
+    assert(viper_cancelled());
+    assert(viper_set(NULL, bytes, 91) == -VIPER_FAILED);
+    SetEvent(pending->done);
+}
+
+static void record(void *context, int status) {
+    *(int *)context = status;
+}
+
+static void testTimeout(void) {
+    Pending pending = {CreateEventW(NULL, TRUE, FALSE, NULL), CreateEventW(NULL, TRUE, FALSE, NULL)};
+    assert(pending.unblock && pending.done);
+    assert(viper_sample(stall, &pending) == VIPER_FAILED);
+    int observed = -1;
+    assert(viper_sample(record, &observed) == VIPER_OK && observed == VIPER_BUSY);
+    SetEvent(pending.unblock);
+    assert(WaitForSingleObject(pending.done, 3000) == WAIT_OBJECT_0);
+    assert(viper_sample(record, &observed) == VIPER_OK && observed == VIPER_OK);
+    CloseHandle(pending.unblock);
+    CloseHandle(pending.done);
+}
 
 static ViperHID *find(int expected) {
     int before = destroyed;
@@ -114,5 +146,7 @@ int main(void) {
     assert(viper_get(file, bytes, 91) == 91);
     viper_close(file);
     assert(opens == closes + 2);
-    puts("Verified parent, collection, framing, ambiguity, cleanup and access.");
+    testTimeout();
+    assert(writes == 1);
+    puts("Verified collection selection, framing, access, cleanup and post-timeout serialization.");
 }

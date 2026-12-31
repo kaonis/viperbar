@@ -35,10 +35,10 @@ Checks default to 10 minutes on battery or full, 3 while charging. The 5 and 30 
 
 | Check | Evidence |
 | --- | --- |
-| Cable and HyperSpeed separately | Physical x64 PC, wired charging and wireless on battery. Both had USB parent MI_03 and a 91-byte unnumbered feature buffer. |
+| Cable and HyperSpeed separately | Physical x64 PC, wired charging and wireless on battery. Both had USB parent MI_03 and a 91-byte unnumbered feature buffer. CLI and Synapse Web both showed 62% on HyperSpeed. |
 | Both visible at once | Simulated wired priority and receiver fallback. Simultaneous enumeration still needs a hardware check. |
 | Receiver without an active link | Observed a wake prompt during switching. Deliberate mouse sleep and wake still need confirmation. |
-| USB switch to another computer and back | Physical disconnect returned CLI exit 2. Tray checked on removal and return. Reconnected reading confirmed. Check the visible offline menu while away. |
+| USB switch to another computer and back | Physical disconnect returned CLI exit 2 with empty stdout. Tray text changed from 62% to a connection prompt and back to 62% with a new timestamp. One check per transition. |
 | Second click, Escape and outside click | User tested tray dismissal on x64. Keyboard navigation and a real Explorer restart need a manual check. |
 | Suspend, resume, session changes, stale reads | Automated events and Swift tests. Physical PC sleep and wake remain open. |
 | ARM64 | Native CI and package checks only. Physical mouse testing remains open. |

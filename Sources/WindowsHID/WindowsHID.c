@@ -39,7 +39,7 @@ static int supportsReport(const HIDP_CAPS *caps, const HIDP_VALUE_CAPS *value) {
 }
 
 static int inspect(HANDLE file, USHORT vendor, USHORT product) {
-    HIDD_ATTRIBUTES attributes = {sizeof(attributes)};
+    HIDD_ATTRIBUTES attributes = {.Size = sizeof(attributes)};
     if (!HidD_GetAttributes(file, &attributes)) return failure(GetLastError());
     if (attributes.VendorID != vendor || attributes.ProductID != product) return VIPER_ABSENT;
 
@@ -67,7 +67,7 @@ static int collection(HDEVINFO set, SP_DEVICE_INTERFACE_DATA *iface, USHORT vend
     PSP_DEVICE_INTERFACE_DETAIL_DATA_W detail = malloc(size);
     if (!detail) return VIPER_FAILED;
     detail->cbSize = sizeof(*detail);
-    SP_DEVINFO_DATA dev = {sizeof(dev)};
+    SP_DEVINFO_DATA dev = {.cbSize = sizeof(dev)};
     DEVINST parent;
     WCHAR id[MAX_DEVICE_ID_LEN];
     int status = VIPER_ABSENT;
@@ -97,7 +97,7 @@ int viper_find(uint16_t vendor, uint16_t product, uint8_t number, ViperHID **out
     HidD_GetHidGuid(&hid);
     HDEVINFO set = SetupDiGetClassDevsW(&hid, NULL, NULL, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE);
     if (set == INVALID_HANDLE_VALUE) return failure(GetLastError());
-    SP_DEVICE_INTERFACE_DATA iface = {sizeof(iface)};
+    SP_DEVICE_INTERFACE_DATA iface = {.cbSize = sizeof(iface)};
     HANDLE match = NULL;
     int status = VIPER_ABSENT;
     for (DWORD i = 0;; ++i) {
