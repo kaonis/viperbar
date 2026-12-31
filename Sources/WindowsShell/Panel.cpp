@@ -176,7 +176,7 @@ void content(Graphics &g) {
     roundBox(g,18,68,70,70,16,pair(0x242C31,0xE6EDF1));
     mouse(g,36,76,.43f);
     WCHAR version[80];
-    StringCchPrintfW(version,ARRAYSIZE(version),L"Windows preview   \x00B7   v%s",shell.version);
+    StringCchPrintfW(version,ARRAYSIZE(version),L"Windows   \x00B7   v%s",shell.version);
     label(g,L"ViperBar",101,60,225,34,23,ink(),true);
     label(g,version,102,94,225,22,13,secondary());
     label(g,L"\x00A9 2026 kaonis   \x00B7   GPL-3.0-only",102,116,227,23,13,secondary());

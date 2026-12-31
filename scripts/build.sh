@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version=$(awk -F'"' '/static let current/ {print $2}' Sources/ViperCore/Version.swift)
+version=$(awk -F'"' '/static let stable/ {print $2}' Sources/ViperCore/Version.swift)
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
 out="$PWD/dist"
 stage=$(mktemp -d)

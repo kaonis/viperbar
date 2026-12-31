@@ -10,9 +10,12 @@ $out = (Resolve-Path -LiteralPath $Destination).Path
 $work = New-Item -ItemType Directory -Path "$PSScriptRoot/../.build/setup-$([guid]::NewGuid())"
 $revision = (Get-Content "$payloadPath/REVISION" -Raw).Trim()
 if ($revision -notmatch '^[a-f0-9]{40}$') { throw 'Invalid revision' }
-$versionText = Get-Content "$PSScriptRoot/../Sources/ViperCore/Version.swift" -Raw
-if ($versionText -notmatch 'current = "(\d+\.\d+\.\d+)"') { throw 'Version unavailable' }
+$versionText = & "$payloadPath/viper-battery.exe" --version
+if ($LASTEXITCODE -or $versionText -notmatch '^viper-battery ((\d+\.\d+\.\d+)(?:-beta\.(\d+))?)$') {
+    throw 'Windows version unavailable'
+}
 $version = $Matches[1]
+$fileVersion = $Matches[2] + '.' + [int]$Matches[3]
 
 $archive = "$PSScriptRoot/../.build/nsis-3.13.zip"
 $digest = 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8'
@@ -55,7 +58,8 @@ $files | ForEach-Object {
 $size = [Math]::Ceiling(($files | Measure-Object Length -Sum).Sum / 1KB) + 150
 $name = "ViperBar-Setup-$Arch-preview.exe"
 & "$work/nsis-3.13/Bin/makensis.exe" /V2 /WX "/DARCH=$Arch" "/DPAYLOAD=$payloadPath" "/DWORK=$work" `
-    "/DVERSION=$version" "/DREV=$($revision.Substring(0,7))" "/DSIZE_KB=$size" "/DOUTPUT=$out/$name" `
+    "/DVERSION=$version" "/DFILEVERSION=$fileVersion" "/DREV=$($revision.Substring(0,7))" `
+    "/DSIZE_KB=$size" "/DOUTPUT=$out/$name" `
     "$PSScriptRoot/../packaging/windows/ViperBar.nsi"
 if ($LASTEXITCODE) { throw 'Installer build failed' }
 "$((Get-FileHash "$out/$name").Hash.ToLowerInvariant())  $name" | Set-Content "$out/SETUP-SHA256SUMS" -Encoding ascii

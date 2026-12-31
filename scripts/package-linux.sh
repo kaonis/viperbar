@@ -42,7 +42,7 @@ if grep -Eq 'INTERP|NEEDED' "$stage/elf"; then
     echo "The preview must run without a dynamic loader or shared libraries." >&2
     exit 1
 fi
-version=$(awk -F'"' '/static let current/ {print $2}' Sources/ViperCore/Version.swift)
+version=$(awk -F'"' '/static let stable/ {print $2}' Sources/ViperCore/Version.swift)
 test "$("$cli" --version)" = "viper-battery $version"
 # Let the CLI finish before matching. An early grep -q exit can cause SIGPIPE under pipefail.
 "$cli" --help > "$stage/help"

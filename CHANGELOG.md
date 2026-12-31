@@ -2,12 +2,17 @@
 
 ## Unreleased
 
-- Switch new ViperBar builds to GPL-3.0-only and include their matching source. Previously distributed MIT copies keep their original terms.
-
 - Preview a standalone Linux battery CLI for x86-64 and ARM64, including a SteamOS Desktop Mode test guide. Physical Linux testing is still needed.
 - Share device selection and test HID feature framing independently of the operating system.
 - Register each mouse once for USB discovery, battery reads and display in the app and CLI.
 - Add a driver interface, scripted fixtures, a model request form and a guide for hardware testers.
+
+## 1.1.0-beta.1 · Windows
+
+- Check your Viper V4 Pro from the Windows tray or PowerShell over wired USB or HyperSpeed.
+- Pick a mouse or battery number for the tray. Open the panel with either mouse button.
+- Choose per-user setup with optional sign-in or a portable ZIP for x64 and ARM64.
+- Include matching source under GPL-3.0-only. Previously distributed MIT copies keep their original terms.
 
 ## 1.0.0
 

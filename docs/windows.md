@@ -1,31 +1,36 @@
-# ViperBar for Windows · preview
+# ViperBar for Windows · 1.1.0-beta.1
 
-Check the Viper V4 Pro from the system tray or PowerShell. Each unsigned preview includes a per-user installer and a portable ZIP. Both include the Swift runtime. No service, driver or Synapse installation is required.
+Check the Viper V4 Pro from the system tray or PowerShell. Both downloads include the Swift runtime. No service, driver, Synapse or GitHub account required.
 
 ## Download and run
 
-1. Sign in to GitHub. Open [Windows preview builds](https://github.com/kaonis/viperbar/actions/workflows/windows.yml?query=branch%3Amain) and choose a successful **main** run. Download **ViperBar-windows-x64-preview** for Intel or AMD, or **ViperBar-windows-arm64-preview** for Windows on Arm. Check **Settings → System → About → System type** if unsure. Artifacts expire after 14 days.
-2. Extract GitHub’s outer ZIP. Pick **Setup** or **Portable** below. In the extracted folder, use PowerShell to check the file you chose. Stop if the hash differs. A checksum checks the download against the included file. It does not authenticate the publisher.
+Choose your processor under **Settings → System → About → System type**.
+
+| Windows PC | Per-user installer | Portable ZIP |
+| --- | --- | --- |
+| Intel or AMD (x64) | [Download Setup ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-x64-1.1.0-beta.1.exe) | [Download ZIP ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-windows-x64-1.1.0-beta.1.zip) |
+| Windows on Arm (ARM64) | [Download Setup ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-arm64-1.1.0-beta.1.exe) | [Download ZIP ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-windows-arm64-1.1.0-beta.1.zip) |
+
+This beta is unsigned. Windows may show a SmartScreen warning. Compare the SHA-256 from PowerShell with the entry for your file in [SHA256SUMS](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/SHA256SUMS). Stop if they differ. The checksum verifies file integrity, not the publisher's identity.
+
+```powershell
+# In the download folder, substitute your file name if you chose ARM64 or the ZIP.
+Get-FileHash -Algorithm SHA256 .\ViperBar-Setup-x64-1.1.0-beta.1.exe
+```
+
+[All beta files and release notes](https://github.com/kaonis/viperbar/releases/tag/v1.1.0-beta.1) are public. Only the separate [development builds on GitHub Actions](https://github.com/kaonis/viperbar/actions/workflows/windows.yml?query=branch%3Amain) require sign-in and expire after 14 days.
 
 ### Setup
 
-Exit any running copy first. If you used a portable copy, turn off its **Start at sign-in** before exiting. To update an installed preview, uninstall the old one first.
-
-```powershell
-$hash, $name = (Get-Content .\SETUP-SHA256SUMS -Raw).Trim() -split '\s+', 2
-if ((Get-FileHash -LiteralPath $name).Hash -ne $hash) { throw 'Checksum mismatch' }
-Start-Process -FilePath ".\$name" -Wait
-```
+Exit any running copy first. If you used a portable copy, turn off its **Start at sign-in** before exiting. To update an installed preview, uninstall the old one first. Double-click the downloaded installer.
 
 Setup puts both programs in `%LOCALAPPDATA%\Programs\ViperBar` and adds **ViperBar** to Start. Choose **Start ViperBar at sign-in** if you want it to open automatically. The optional GitHub Sponsors and Ko-fi links on the last page open only when clicked.
 
 ### Portable
 
+Extract the complete ZIP into its own folder. Open PowerShell there to check your battery or launch the tray app.
+
 ```powershell
-$hash, $name = (Get-Content .\SHA256SUMS -Raw).Trim() -split '\s+', 2
-if ((Get-FileHash -LiteralPath $name).Hash -ne $hash) { throw 'Checksum mismatch' }
-Expand-Archive -LiteralPath $name -DestinationPath .\ViperBar
-Set-Location .\ViperBar
 .\viper-battery.exe --json
 .\ViperBar.exe
 ```
