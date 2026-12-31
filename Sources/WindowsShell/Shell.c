@@ -135,8 +135,9 @@ static LRESULT CALLBACK windowProc(HWND window, UINT msg, WPARAM w, LPARAM l) {
         case Click:
             if (LOWORD(l) == NIN_SELECT || LOWORD(l) == NIN_KEYSELECT || LOWORD(l) == WM_CONTEXTMENU) {
                 POINT point = {GET_X_LPARAM(w), GET_Y_LPARAM(w)};
+                BOOL keyboard = LOWORD(l) == NIN_KEYSELECT || (point.x == -1 && point.y == -1);
                 if (point.x == -1 && point.y == -1) GetCursorPos(&point);
-                showMenu(point, LOWORD(l) == WM_CONTEXTMENU, LOWORD(l) == NIN_KEYSELECT);
+                showMenu(point, keyboard);
             }
             return 0;
         case Complete:

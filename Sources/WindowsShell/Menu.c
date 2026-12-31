@@ -60,12 +60,12 @@ void choose(UINT id) {
                             L"Could not change startup", MB_OK | MB_ICONWARNING);
             return;
         }
-        case About: {
-            WCHAR text[256];
-            StringCchPrintfW(text, ARRAYSIZE(text),
-                L"ViperBar %s  |  Windows preview\n\nRazer Viper V4 Pro\nUSB and HyperSpeed battery status"
-                L"\n\nLocal checks only. No account or service.\ngithub.com/kaonis/viperbar", shell.version);
-            MessageBoxW(shell.window, text, L"About ViperBar", MB_OK);
+        case Repository: case Sponsors: case Coffee: {
+            const WCHAR *url = id == Repository ? L"https://github.com/kaonis/viperbar" :
+                               id == Sponsors ? L"https://github.com/sponsors/kaonis" :
+                                                L"https://ko-fi.com/harrykaonis";
+            if ((INT_PTR)ShellExecuteW(shell.window, L"open", url, NULL, NULL, SW_SHOWNORMAL) <= 32)
+                MessageBoxW(shell.window, url, L"Could not open link", MB_OK | MB_ICONWARNING);
             return;
         }
         case ExitApp: PostMessageW(shell.window, WM_CLOSE, 0, 0); return;
@@ -107,11 +107,11 @@ static HMENU settings(void) {
     return menu;
 }
 
-void showMenu(POINT anchor, BOOL classic, BOOL keyboard) {
+void showMenu(POINT anchor, BOOL keyboard) {
     int action = sendEvent(TrayClick, 0);
     if (action < 0) { closePanel(); EndMenu(); }
     if (action != 1) return;
-    if (!classic && showPanel(anchor, keyboard)) return;
+    if (showPanel(anchor, keyboard)) return;
     HMENU menu = CreatePopupMenu();
     AppendMenuW(menu, MF_DISABLED, 0, shell.summary);
     if (shell.detail[0]) AppendMenuW(menu, MF_DISABLED, 0, shell.detail);
@@ -119,7 +119,14 @@ void showMenu(POINT anchor, BOOL classic, BOOL keyboard) {
     AppendMenuW(menu, shell.reading ? MF_DISABLED : MF_STRING, Refresh,
                 shell.reading ? L"Checking..." : L"&Refresh Now");
     AppendMenuW(menu, MF_POPUP, (UINT_PTR)settings(), L"&Settings");
-    AppendMenuW(menu, MF_STRING, About, L"&About");
+    HMENU about = CreatePopupMenu();
+    WCHAR version[80];
+    StringCchPrintfW(version, ARRAYSIZE(version), L"ViperBar %s  |  Windows preview", shell.version);
+    AppendMenuW(about, MF_DISABLED, 0, version);
+    AppendMenuW(about, MF_STRING, Repository, L"View on &GitHub");
+    AppendMenuW(about, MF_STRING, Sponsors, L"GitHub &Sponsors");
+    AppendMenuW(about, MF_STRING, Coffee, L"&Ko-fi");
+    AppendMenuW(menu, MF_POPUP, (UINT_PTR)about, L"&About");
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
     AppendMenuW(menu, MF_STRING, ExitApp, L"E&xit");
     SetForegroundWindow(shell.window);

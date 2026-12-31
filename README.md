@@ -28,7 +28,7 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
 ## Get playing
 
 1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — [Grab the preview](docs/windows.md) and run **ViperBar Setup** or go portable with the ZIP.
-2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading.
+2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading. On Windows, either mouse button opens the panel.
 3. Match your setup in **Settings**. Pick a black or white shell, add grip tape or turn on low battery alerts. On Windows, you can swap the tray mouse for the battery number.
 
 Both Mac downloads run on Apple Silicon and Intel with macOS 13+. They’re **ad hoc signed and not notarized by Apple**. [Verify a download](docs/mac.md#verify-a-download) or [build from source](docs/mac.md#build-from-source).

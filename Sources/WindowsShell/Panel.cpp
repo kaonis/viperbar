@@ -36,6 +36,9 @@ Item items[] = {
     {Preferences, Threshold+25, L"25%", 205, 293, 58, 34},
     {Preferences, Threshold+30, L"30%", 268, 293, 60, 34},
     {Info, Back, L"Back", 12, 10, 70, 34},
+    {Info, Repository, L"View on GitHub", 16, 158, 312, 39},
+    {Info, Sponsors, L"GitHub Sponsors", 16, 285, 174, 42},
+    {Info, Coffee, L"Ko-fi", 198, 285, 130, 42},
 };
 HWND panel, hot;
 Page page;
@@ -161,7 +164,7 @@ void home(Graphics &g) {
 void content(Graphics &g) {
     g.Clear(surface());
     if (page == Home) { home(g); return; }
-    label(g,page == Info ? L"About ViperBar" : L"Settings",86,10,172,34,16,ink(),true,StringAlignmentCenter);
+    label(g,page == Info ? L"About" : L"Settings",86,10,172,34,16,ink(),true,StringAlignmentCenter);
     rule(g,49);
     if (page == Preferences) {
         rule(g,135);
@@ -170,15 +173,19 @@ void content(Graphics &g) {
         label(g,L"Alert threshold",20,265,280,24,13,secondary());
         return;
     }
-    mouse(g,145,67,.67f);
+    roundBox(g,18,68,70,70,16,pair(0x242C31,0xE6EDF1));
+    mouse(g,36,76,.43f);
     WCHAR version[80];
-    StringCchPrintfW(version,ARRAYSIZE(version),L"Windows preview   /   %s",shell.version);
-    label(g,L"ViperBar",12,163,320,38,25,ink(),true,StringAlignmentCenter);
-    label(g,version,12,201,320,26,14,secondary(),false,StringAlignmentCenter);
-    label(g,L"Local battery checks for your Viper V4 Pro.\nNo account, service or telemetry.",
-          14,234,316,52,14,ink(),false,StringAlignmentCenter,true);
-    label(g,L"github.com/kaonis/viperbar",10,291,324,32,14,secondary(),false,StringAlignmentCenter);
+    StringCchPrintfW(version,ARRAYSIZE(version),L"Windows preview   \x00B7   v%s",shell.version);
+    label(g,L"ViperBar",101,60,225,34,23,ink(),true);
+    label(g,version,102,94,225,22,13,secondary());
+    label(g,L"\x00A9 2026 kaonis   \x00B7   GPL-3.0-only",102,116,227,23,13,secondary());
+    rule(g,216);
+    label(g,L"Support ViperBar",16,226,312,27,16,ink(),true);
+    label(g,L"Help keep ViperBar free and open source.",16,251,312,22,13,secondary());
 }
+
+bool link(UINT id) { return id == Repository || id == Sponsors || id == Coffee; }
 
 bool toggle(UINT id) { return id == White || id == Grips || id == Number || id == Alerts || id == Launch; }
 bool selected(UINT id) {
@@ -207,6 +214,11 @@ void paintItem(Graphics &g, const Item &item, UINT state) {
         if (shell.reading) title = L"Checking...";
         base = hover ? pair(0x305B4E,0xBCE7DA) : tint();
         text = accent();
+    } else if (link(id)) {
+        if (id == Repository) {
+            base = hover ? pair(0x305B4E,0xBCE7DA) : tint();
+            text = accent();
+        } else if (!hover) base = pair(0x292F35,0xE9EEF1);
     } else if (id > Pace) {
         if (active) { base = tint(); text = accent(); }
         else if (!hover) base = pair(0x252A30,0xE9EEF1);
@@ -220,6 +232,29 @@ void paintItem(Graphics &g, const Item &item, UINT state) {
         roundBox(g,w-39,h/2-9,34,18,9,active ? accent() : pair(0x555F67,0x9CA7AF));
         roundBox(g,active ? w-21 : w-37,h/2-7,14,14,7,
                  active && !light ? surface() : color(0xFFFFFF));
+    } else if (link(id)) {
+        if (id == Repository) {
+            label(g,title,13,0,w-45,h,14,text,true);
+        } else {
+            bool heart = id == Sponsors;
+            float x = heart ? 11.f : 21.f;
+            SolidBrush brush(heart ? pair(0xFF92C2,0xBC256A) : pair(0xFF937D,0xBC4431));
+            if (heart) {
+                GraphicsPath path;
+                path.AddBezier(19,28,2,17,15,9,19,17);
+                path.AddBezier(19,17,23,9,36,17,19,28);
+                g.FillPath(&brush,&path);
+            } else {
+                Pen handle(pair(0xFF937D,0xBC4431),1.8f);
+                g.DrawEllipse(&handle,x+9,17.f,7.f,7.f);
+                roundBox(g,x,16,12,11,3,pair(0xFF937D,0xBC4431));
+            }
+            label(g,title,x+22,0,w-x-43,h,13,text,true);
+        }
+        Pen arrow(text,1.35f);
+        g.DrawLine(&arrow,w-21,h/2+4,w-13,h/2-4);
+        g.DrawLine(&arrow,w-21,h/2-4,w-13,h/2-4);
+        g.DrawLine(&arrow,w-13,h/2-4,w-13,h/2+4);
     } else if (id == Settings || id == Refresh || id == Back) {
         const WCHAR *symbol = id == Settings ? L"\xE713" : id == Back ? L"\xE72B" : L"\xE72C";
         Font glyph(L"Segoe MDL2 Assets",14.f,FontStyleRegular,UnitPixel);
@@ -263,7 +298,7 @@ void click(UINT id) {
     if (id == Settings) changePage(Preferences);
     else if (id == About) changePage(Info);
     else if (id == Back) changePage(Home);
-    else if (id == ExitApp) { closePanel(); choose(id); }
+    else if (id == ExitApp || link(id)) { closePanel(); choose(id); }
     else if (id == Refresh) {
         if (!shell.reading) choose(id);
     } else if (toggle(id) || id > Pace) {
@@ -314,7 +349,14 @@ LRESULT CALLBACK panelProc(HWND window, UINT msg, WPARAM w, LPARAM l) {
             break;
         }
         case WM_COMMAND:
-            if (l && HIWORD(w) == BN_CLICKED) click(LOWORD(w));
+            if (l && HIWORD(w) == BN_CLICKED) {
+                for (const auto &item : items) {
+                    if (item.page == page && item.id == LOWORD(w) && item.button == (HWND)l) {
+                        click(item.id);
+                        break;
+                    }
+                }
+            }
             return 0;
         case WM_ACTIVATE:
             if (LOWORD(w) == WA_INACTIVE && panel == window) closePanel();

@@ -28,10 +28,10 @@ HICON mouseIcon(int size);
 void loadSettings(void);
 void saveValue(const WCHAR *name, DWORD value);
 enum { Refresh = 1, Black, White, Grips, Launch, Alerts, About, ExitApp, Number,
-       Settings, Back, Pace = 100, Threshold = 200 };
+       Settings, Back, Repository, Sponsors, Coffee, Pace = 100, Threshold = 200 };
 int startup(void);
 void choose(UINT id);
-void showMenu(POINT anchor, BOOL classic, BOOL keyboard);
+void showMenu(POINT anchor, BOOL keyboard);
 BOOL showPanel(POINT anchor, BOOL keyboard);
 void closePanel(void);
 void updatePanel(void);

@@ -64,7 +64,11 @@ function Test-ViperPanel {
     $homeTitle = (Get-TrayText).Split("`n")[0]
     foreach ($event in 'Escape','Second click','Deactivate') {
         Start-Sleep -Milliseconds 250  # Ignore the prior dismissal's double-click interval.
-        $select = if ($event -eq 'Escape') { 0x10401 } else { 0x10400 } # NIN_KEYSELECT or NIN_SELECT
+        $select = switch ($event) {
+            'Escape' { 0x10401 } # NIN_KEYSELECT
+            'Deactivate' { 0x1007B } # WM_CONTEXTMENU
+            default { 0x10400 } # NIN_SELECT
+        }
         $point = (300 -shl 16) + 400
         if (![ViperTest]::PostMessage($window, 0x8001, $point, $select)) { throw 'Tray click failed' }
         $panel = Wait-ViperPanel $homeTitle
@@ -76,6 +80,13 @@ function Test-ViperPanel {
                     [void][ViperTest]::PostMessage($button, 0xF5, 0, 0) # BM_CLICK
                     $expected = if ($id -eq 10) { 'ViperBar settings' } else { 'About ViperBar' }
                     $null = Wait-ViperPanel $expected
+                    if ($id -eq 7) {
+                        foreach ($link in 12,13,14) {
+                            if (![ViperTest]::IsWindowVisible([ViperTest]::GetDlgItem($panel, $link))) {
+                                throw "Missing About link $link"
+                            }
+                        }
+                    }
                     [void][ViperTest]::PostMessage($panel, 0x100, 8, 0) # Backspace
                     $null = Wait-ViperPanel $homeTitle
                 }
@@ -87,7 +98,7 @@ function Test-ViperPanel {
         Wait-ViperPanel ''
     }
     if ((Get-TrayReads) -ne $reads) { throw 'Opening the panel triggered a read' }
-    Write-Output 'Verified cached panel, Settings, About, Backspace, Escape, second click and deactivation.'
+    Write-Output 'Verified both tray buttons, cached panel, Settings, About links, Backspace, Escape, second click and deactivation.'
 }
 if ([ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value) -ne [IntPtr]::Zero) {
     throw 'Exit the existing tray app before verification'
