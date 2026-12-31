@@ -21,8 +21,9 @@ sed "s/>VERSION</>$version</g" Resources/Info.plist > "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 swift scripts/icon.swift "$stage/ViperBar.iconset"
 iconutil -c icns "$stage/ViperBar.iconset" -o "$resources/ViperBar.icns"
-cp LICENSE "$resources/"
-cp LICENSE "$stage/cli/"
+git archive --format=zip --prefix=ViperBar/ -o "$stage/cli/ViperBar-source.zip" HEAD
+cp LICENSE NOTICE "$stage/cli/"
+cp LICENSE NOTICE "$stage/cli/ViperBar-source.zip" "$resources/"
 universal() {
     local name="$1" binary="$2"
     lipo -create "${bins[0]}/$name" "${bins[1]}/$name" -output "$binary"

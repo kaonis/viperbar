@@ -18,7 +18,9 @@ name="viper-battery-linux-$arch-preview"
 out="$PWD/dist/linux-$arch"
 mkdir -p "$stage/$name" "$stage/check" "$out"
 strip --strip-all "$bin" -o "$stage/$name/viper-battery"
-cp LICENSE packaging/linux/{70-viperbar.rules,musl-COPYRIGHT} "$stage/$name/"
+cp LICENSE NOTICE packaging/linux/{70-viperbar.rules,musl-COPYRIGHT} "$stage/$name/"
+# CI mounts a checkout owned by the host inside an isolated build container.
+git -c safe.directory="$PWD" archive --format=zip --prefix=ViperBar/ -o "$stage/$name/ViperBar-source.zip" HEAD
 cp docs/linux.md "$stage/$name/README.md"
 swift_root=$(dirname "$(dirname "$(readlink -f "$(command -v swift)")")")
 cp "$swift_root/share/swift/LICENSE.txt" "$stage/$name/Swift-LICENSE.txt"
@@ -31,6 +33,8 @@ tar -czf "$out/$name.tar.gz" -C "$stage" "$name"
     sha256sum -c SHA256SUMS
 )
 tar -xzf "$out/$name.tar.gz" -C "$stage/check"
+test -s "$stage/check/$name/ViperBar-source.zip"
+grep -q 'GPL-3.0-only' "$stage/check/$name/NOTICE"
 cli="$stage/check/$name/viper-battery"
 test -x "$cli"
 readelf -l -d "$cli" > "$stage/elf"

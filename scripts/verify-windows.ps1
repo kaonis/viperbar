@@ -11,6 +11,13 @@ $bin = Join-Path ([IO.Path]::GetTempPath()) "ViperBar test $([guid]::NewGuid())"
 Expand-Archive -LiteralPath $zip -DestinationPath $bin
 if ($env:GITHUB_SHA -and (Get-Content "$bin/REVISION") -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
 if (!(Test-Path "$bin/swiftCore.dll")) { throw 'Swift runtime missing' }
+if (!(Select-String -Quiet -SimpleMatch 'GPL-3.0-only' "$bin/NOTICE")) { throw 'Missing license notice' }
+$archive = [IO.Compression.ZipFile]::OpenRead("$bin/ViperBar-source.zip")
+try {
+    foreach ($file in 'LICENSE','NOTICE','Package.swift','Sources/WindowsShell/Panel.cpp','scripts/package-windows.ps1') {
+        if (!$archive.GetEntry("ViperBar/$file")) { throw "Missing source file $file" }
+    }
+} finally { $archive.Dispose() }
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
