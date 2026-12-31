@@ -25,6 +25,7 @@ When behavior, downloads or platform support change, update the README in the sa
 - Power the mouse off with its receiver attached. Verify that link loss cannot become a low battery alert.
 - Open the menu. Dismiss it by clicking the icon again, clicking elsewhere and pressing Escape. Reopen it after each dismissal.
 - Change the shell, grip tapes and percentage. Close Settings with ⌘W and the close button, reopen it and confirm the app is still running.
+- Test all three menu bar styles. With only the percentage showing, unplug the mouse and check that the offline icon takes its place. Reopen About, check the project links and reveal the bundled source in Finder.
 - Let a full interval elapse, then compare the displayed time and percentage. Check idle CPU time and idle wakeups in Activity Monitor with the menu closed.
 - Check display sleep, wake, session switching, opting in and out of login items, and notification permission denial on a test account.
 

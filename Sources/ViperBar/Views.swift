@@ -148,7 +148,13 @@ struct SettingsView: View {
                     .frame(width: 182)
                 }
                 Toggle("Show grip tapes", isOn: $preferences.grips)
-                Toggle("Show battery percentage in menu bar", isOn: $preferences.showPercent)
+                Picker("Menu bar", selection: $preferences.menuBarStyle) {
+                    Text("Mouse").tag(MenuBarStyle.mouse)
+                    Text("Mouse + %").tag(MenuBarStyle.both)
+                    Text("Percent").tag(MenuBarStyle.percentage)
+                }
+                .pickerStyle(.segmented)
+                .help("The mouse icon always appears when a reading is unavailable.")
                 Toggle(
                     "Open at login",
                     isOn: $preferences.opensAtLogin)

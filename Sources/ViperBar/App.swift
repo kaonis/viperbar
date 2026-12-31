@@ -3,6 +3,10 @@ import SwiftUI
 import UserNotifications
 import ViperCore
 
+private final class AccessoryWindow: NSWindow {
+    override func cancelOperation(_ sender: Any?) { performClose(sender) }
+}
+
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
@@ -15,6 +19,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     private let header = NSMenuItem()
     private var toggle = MenuToggle()
     private var settingsWindow: NSWindow?
+    private var aboutWindow: NSWindow?
+    private var displayed: Status?
+
+    private struct Status: Equatable {
+        let label: String
+        let title: String
+        let glyph: ViperGlyph?
+        let shell: ShellColor
+        let grips: Bool
+    }
 
     static func main() {
         let app = NSApplication.shared
@@ -45,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
         monitor.onChange = { [weak self] in self?.updateStatus() }
         monitor.start()
         if CommandLine.arguments.contains("--settings") { showSettings() }
+        if CommandLine.arguments.contains("--about") { about() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -58,6 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
         let bar = NSMenu()
         let application = NSMenu(title: "ViperBar")
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = application
+        add("About ViperBar", to: application, action: #selector(about), icon: "info.circle")
         add("Settings…", to: application, action: #selector(showSettings), key: ",", icon: "gearshape")
         add("Quit ViperBar", to: application, action: #selector(quit), key: "q", icon: "power")
         let window = NSMenu(title: "Window")
@@ -103,26 +119,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     private func updateStatus() {
         guard let button = item.button else { return }
         var label = "ViperBar — Checking connection"
-        var title = ""
+        var percent: Int?
         switch monitor.result {
         case .success(let battery):
             label = "\(battery.model.name) · \(battery.percent)% · \(battery.status) · \(battery.link)"
-            if preferences.showPercent { title = " \(battery.percent)%" }
+            percent = battery.percent
         case .failure(let failure):
             label = "ViperBar — \(failure.description)"
         case nil: break
         }
-        button.image = monitor.glyph.image(shell: preferences.shell, grips: preferences.grips)
-        button.imagePosition = title.isEmpty ? .imageOnly : .imageLeading
+        let style = preferences.menuBarStyle.presentation(percent: percent)
+        let status = Status(
+            label: label, title: style.title, glyph: style.mouse ? monitor.glyph : nil,
+            shell: preferences.shell, grips: preferences.grips)
+        guard displayed != status else { return }
+        displayed = status
+        button.image = status.glyph?.image(shell: status.shell, grips: status.grips)
+        button.imagePosition = !style.mouse ? .noImage : (style.title.isEmpty ? .imageOnly : .imageLeading)
         button.font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
-        button.title = title
+        button.title = style.title
         button.toolTip = label
         button.setAccessibilityLabel(label)
     }
 
     private var activeWindow: NSWindow? {
         if let key = NSApp.keyWindow, key.styleMask.contains(.closable) { return key }
-        return settingsWindow
+        return aboutWindow ?? settingsWindow
     }
 
     @objc private func closeWindow() { activeWindow?.close() }
@@ -130,39 +152,51 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
     @objc private func refresh() { monitor.refresh() }
 
     @objc private func showSettings() {
-        NSApp.activate(ignoringOtherApps: true)
-        if let settingsWindow {
-            if settingsWindow.isMiniaturized { settingsWindow.deminiaturize(nil) }
-            settingsWindow.makeKeyAndOrderFront(nil)
-            return
+        if settingsWindow == nil {
+            settingsWindow = makeWindow(
+                title: "ViperBar Settings", name: "ViperBarSettings",
+                content: SettingsView(preferences: preferences, monitor: monitor))
         }
-        let window = NSWindow(
-            contentViewController:
-                NSHostingController(rootView: SettingsView(preferences: preferences, monitor: monitor)))
+        show(settingsWindow)
+    }
+
+    @objc private func about() {
+        if aboutWindow == nil {
+            aboutWindow = makeWindow(title: "About ViperBar", name: "ViperBarAbout", content: AboutView())
+        }
+        show(aboutWindow)
+    }
+
+    private func show(_ window: NSWindow?) {
+        guard let window else { return }
+        NSApp.activate(ignoringOtherApps: true)
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func makeWindow(title: String, name: String, content: some View) -> NSWindow {
+        let controller = NSHostingController(rootView: content)
+        let window = AccessoryWindow(contentViewController: controller)
         // ARC owns this window. AppKit's legacy release-on-close would
         // over-release the hosting window when the autorelease pool drains.
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.styleMask = [.titled, .closable, .miniaturizable]
-        window.title = "ViperBar Settings"
-        window.setContentSize(SettingsView.size)
+        window.title = title
+        window.setContentSize(controller.view.fittingSize)
         window.center()
-        window.setFrameAutosaveName("ViperBarSettings")
-        window.makeKeyAndOrderFront(nil)
-        settingsWindow = window
+        window.setFrameAutosaveName(name)
+        return window
     }
 
     func windowWillClose(_ notification: Notification) {
-        if notification.object as? NSWindow === settingsWindow { settingsWindow = nil }
-    }
-
-    @objc private func about() {
-        NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(nil)
+        guard let window = notification.object as? NSWindow else { return }
+        if window === settingsWindow { settingsWindow = nil }
+        if window === aboutWindow { aboutWindow = nil }
     }
 
     @objc private func project() {
-        if let url = URL(string: "https://github.com/kaonis/viperbar") { NSWorkspace.shared.open(url) }
+        if let url = URL(string: ProjectLink.repository.rawValue) { NSWorkspace.shared.open(url) }
     }
 
     @objc private func quit() { NSApp.terminate(nil) }

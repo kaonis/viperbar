@@ -7,6 +7,12 @@
 - Register each mouse once for USB discovery, battery reads and display in the app and CLI.
 - Add a driver interface, scripted fixtures, a model request form and a guide for hardware testers.
 
+## 1.1.0 · macOS
+
+- Choose the mouse, percentage or both in the menu bar. A missing reading always shows the mouse. Existing display preferences carry over.
+- Open About for GitHub Sponsors, Ko-fi, issues, privacy and the included source and license.
+- Skip redundant menu bar redraws when the status hasn't changed. Distribute the app and CLI with matching source under GPL-3.0-only.
+
 ## 1.1.0-beta.1 · Windows
 
 - Check your Viper V4 Pro from the Windows tray or PowerShell over wired USB or HyperSpeed.
