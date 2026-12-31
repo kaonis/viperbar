@@ -1,5 +1,7 @@
 # Read a mouse battery from Terminal
 
+On Windows, [get the preview](windows.md) and keep the DLLs beside the executable. Run `.\viper-battery.exe --json` in PowerShell. The options and exit codes below apply on all platforms.
+
 [Download the macOS CLI](https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip) or [try the Linux and SteamOS preview](linux.md). Extract the archive and run `./viper-battery` in the extracted folder. The CLI works on its own. You can move the executable to a directory on your `PATH`.
 
 ```console

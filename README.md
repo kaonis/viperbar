@@ -3,7 +3,7 @@
 </h1>
 
 <p align="center"><strong>Check your mouse battery before you queue.</strong><br>
-See your Razer Viper V4 Pro’s battery level and charging status in the macOS menu bar.</p>
+See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar or Windows tray.</p>
 
 <p align="center">
   <a href="https://github.com/kaonis/viperbar/releases/latest"><img src="https://img.shields.io/github/v/release/kaonis/viperbar?style=flat-square&color=168466&logo=github&label=release" alt="Latest release"></a>
@@ -17,6 +17,7 @@ See your Razer Viper V4 Pro’s battery level and charging status in the macOS m
 <p align="center">
   <a href="https://github.com/kaonis/viperbar/releases/latest/download/ViperBar-universal.zip"><strong>Download the Mac app ↓</strong></a>
   · <a href="https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip">Mac CLI ↓</a>
+  · <a href="docs/windows.md">Windows preview</a>
   · <a href="docs/linux.md">Linux &amp; SteamOS preview</a>
   · <a href="#bring-your-mouse">Add a mouse</a>
   · <a href="#support-the-project">Sponsor</a>
@@ -26,19 +27,19 @@ See your Razer Viper V4 Pro’s battery level and charging status in the macOS m
 
 ## Get playing
 
-1. Unzip the Mac app and move **ViperBar** to **Applications**.
-2. Connect your USB cable or HyperSpeed receiver and open ViperBar.
-3. Click the mouse icon to see the last reading. In [**Settings…**](docs/mac.md#match-your-setup), pick your shell color, add grip tape or set a low battery alert.
+1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — [Grab the preview](docs/windows.md), extract the whole folder and run **ViperBar.exe**.
+2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading.
+3. Match your setup in **Settings**. Pick a black or white shell, add grip tape or turn on low battery alerts.
 
 Both Mac downloads run on Apple Silicon and Intel with macOS 13+. They’re **ad hoc signed and not notarized by Apple**. [Verify a download](docs/mac.md#verify-a-download) or [build from source](docs/mac.md#build-from-source).
 
 **Prefer Terminal?** Run `./viper-battery --json` for [one reading](docs/cli.md) or `--help` for options. On Linux or a Steam Deck in Desktop Mode, [try the preview](docs/linux.md) and tell us how it goes.
 
-## Easy on your MacBook
+## Between matches
 
-ViperBar checks every **10 minutes** by default, or every **3 minutes** while charging. Low Power Mode doubles those intervals. Checks pause when your Mac or display sleeps and stop when you disconnect the hardware. For an update between checks, choose **Refresh Now**.
+ViperBar checks every **10 minutes**, or every **3 minutes** while charging. Energy saving doubles those intervals. Checks pause during sleep and stop when you unplug. Need a quick check? Hit **Refresh Now**.
 
-Readings stay on your Mac. No Synapse, account or telemetry. Your DPI and polling rate stay exactly where you set them.
+Readings stay on your computer. No Synapse, account or telemetry required. Your DPI and polling rate stay exactly where you set them.
 
 ## Bring your mouse
 

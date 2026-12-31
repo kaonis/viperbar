@@ -4,6 +4,9 @@ import ViperCore
 #if canImport(Musl)
     import FoundationEssentials
     import Musl
+#elseif os(Windows)
+    import FoundationEssentials
+    import ucrt
 #else
     import Foundation
 #endif
@@ -12,6 +15,9 @@ func fail(_ message: String, code: Int32) -> Never {
     #if canImport(Musl)
         let bytes = Array((message + "\n").utf8)
         _ = write(STDERR_FILENO, bytes, bytes.count)
+    #elseif os(Windows)
+        let bytes = Array((message + "\n").utf8)
+        _ = _write(2, bytes, UInt32(bytes.count))
     #else
         FileHandle.standardError.write(Data((message + "\n").utf8))
     #endif

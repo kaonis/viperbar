@@ -1,0 +1,78 @@
+# Run on a fresh Windows runner without installing Swift. No mouse required.
+param([Parameter(Mandatory)][string]$Directory)
+$ErrorActionPreference = 'Stop'
+$arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+$name = "ViperBar-windows-$arch-preview.zip"
+$zip = Join-Path $Directory $name
+if ((Get-Content "$Directory/SHA256SUMS" -Raw).Trim() -ne "$((Get-FileHash $zip).Hash)  $name") {
+    throw 'Archive checksum mismatch'
+}
+$bin = Join-Path ([IO.Path]::GetTempPath()) "ViperBar test $([guid]::NewGuid())"
+Expand-Archive -LiteralPath $zip -DestinationPath $bin
+if ($env:GITHUB_SHA -and (Get-Content "$bin/REVISION") -ne $env:GITHUB_SHA) { throw 'Wrong revision' }
+if (!(Test-Path "$bin/swiftCore.dll")) { throw 'Swift runtime missing' }
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public class ViperTest {
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string cls,string title);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr GetProp(IntPtr hwnd,string name);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hwnd,StringBuilder text,int max);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern uint RegisterWindowMessage(string name);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr wp,IntPtr lp);
+    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+}
+"@
+function Get-TrayReads { [ViperTest]::GetProp($window, 'ViperBar.Reads').ToInt64() }
+function Get-TrayText {
+    $text = [Text.StringBuilder]::new(256)
+    [void][ViperTest]::GetWindowText($window, $text, 256)
+    $text.ToString()
+}
+function Send-TrayEvent($message, $value = 0) {
+    if (![ViperTest]::PostMessage($window, $message, $value, 0)) { throw 'Could not deliver test event' }
+}
+if ([ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value)) { throw 'Exit the existing tray app before verification' }
+$path = $env:PATH
+Push-Location $bin
+try {
+    $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+    $help = & ./viper-battery.exe --help
+    if ($LASTEXITCODE -or !($help -match 'Usage:')) { throw 'Packaged help failed' }
+    $version = & ./viper-battery.exe --version
+    if ($LASTEXITCODE -or !($version -match '^viper-battery ')) { throw 'Packaged version failed' }
+    $output = & ./viper-battery.exe --json 2> error.txt
+    if ($LASTEXITCODE -ne 2 -or $output -or !(Get-Content error.txt -Raw).Contains('Connect')) {
+        throw 'Expected no hardware, exit 2 and empty stdout'
+    }
+    $tray = Start-Process ./ViperBar.exe -WindowStyle Hidden -PassThru
+    for ($i = 0; $i -lt 50; $i++) {
+        $window = [ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value)
+        if ($window -and (Get-TrayText).Contains('Connect')) { break }
+        Start-Sleep -Milliseconds 200
+    }
+    $owner = [uint32]0
+    [void][ViperTest]::GetWindowThreadProcessId($window, [ref]$owner)
+    if ($owner -ne $tray.Id -or (Get-TrayReads) -ne 1 -or !(Get-TrayText).Contains('Connect')) {
+        throw 'Tray did not settle to disconnected'
+    }
+    $second = Start-Process ./ViperBar.exe -WindowStyle Hidden -PassThru
+    if (!$second.WaitForExit(3000) -or $second.ExitCode) { throw 'Second instance did not exit' }
+    Send-TrayEvent ([ViperTest]::RegisterWindowMessage('TaskbarCreated'))
+    Send-TrayEvent 0x218 4    # PBT_APMSUSPEND
+    Send-TrayEvent 0x2B1 7   # WTS_SESSION_LOCK
+    Send-TrayEvent 0x218 18   # PBT_APMRESUMEAUTOMATIC
+    Start-Sleep -Milliseconds 1500
+    if ((Get-TrayReads) -ne 1) { throw 'Read while locked' }
+    Send-TrayEvent 0x2B1 8   # WTS_SESSION_UNLOCK
+    Start-Sleep -Seconds 3
+    if ((Get-TrayReads) -ne 2 -or !(Get-TrayText).Contains('Connect')) { throw 'Resume check failed' }
+    Send-TrayEvent 0x10
+    if (!$tray.WaitForExit(4000) -or $tray.ExitCode) { throw 'Exit failed' }
+    Write-Output "Verified $arch CLI, tray, offline state, second launch and simulated power/session events."
+} finally {
+    if ($tray -and !$tray.HasExited) { $tray.Kill() }
+    $env:PATH = $path
+    Pop-Location
+}

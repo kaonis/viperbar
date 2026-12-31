@@ -1,0 +1,86 @@
+name: Windows preview
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Windows build (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+            platform: windows10
+            sha: ead2fd8269437d2fbb993f076f05d04824a93b685f0d290d0cedf4c35a51a525
+          - os: windows-11-arm
+            arch: arm64
+            platform: windows10-arm64
+            sha: c7865122918fb87849f0d941945552aef6ede12290d45c7d3dfe5256011c52c6
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Swift 6.4.4 for the native CPU
+        shell: pwsh
+        run: |
+          $platform = '${{ matrix.platform }}'
+          $url = "https://download.swift.org/swift-6.4.4-release/$platform/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-$platform.exe"
+          $setup = "$env:RUNNER_TEMP/swift.exe"
+          curl.exe -fsSL --retry 3 $url -o $setup
+          if ($LASTEXITCODE -or (Get-FileHash $setup).Hash -ne '${{ matrix.sha }}') { throw 'Swift checksum mismatch' }
+          $process = Start-Process $setup -ArgumentList '/quiet','/norestart' -Wait -PassThru -WindowStyle Hidden
+          if ($process.ExitCode -notin 0,3010) { throw "Swift installer failed with $($process.ExitCode)" }
+          [Environment]::GetEnvironmentVariable('Path', 'User').Split(';') |
+            Where-Object { $_ -like '*Swift*6.4.4*' } | Add-Content $env:GITHUB_PATH
+          $sdk = [Environment]::GetEnvironmentVariable('SDKROOT', 'User')
+          if ($sdk) { "SDKROOT=$sdk" | Add-Content $env:GITHUB_ENV }
+      - name: Test Swift, Win32 and simulated CLI
+        run: |
+          swift --version
+          ./scripts/test-windows.ps1
+      - name: Build native tray app and CLI with runtime DLLs
+        run: ./scripts/package-windows.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ViperBar-windows-${{ matrix.arch }}-preview
+          path: dist/windows-${{ matrix.arch }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  verify:
+    name: Fresh Windows (${{ matrix.arch }})
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2025
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ViperBar-windows-${{ matrix.arch }}-preview
+          path: preview
+      - name: Exercise packaged programs without a Swift setup
+        run: ./scripts/verify-windows.ps1 preview
