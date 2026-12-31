@@ -33,6 +33,7 @@ int tray_read(void (*worker)(void *), void *context) {
     argument = context;
     thread = CreateThread(NULL, 0, readBattery, NULL, 0, NULL);
     shell.reading = thread != NULL;
+    updatePanel();
     if (thread) SetPropW(shell.window, L"ViperBar.Reads", (HANDLE)(UINT_PTR)++reads);
     return shell.reading;
 }
@@ -58,7 +59,9 @@ void drawIcon(BOOL add) {
     if (SUCCEEDED(Shell_NotifyIconGetRect(&ident, &bounds)) && bounds.bottom > bounds.top)
         size = min(128, bounds.bottom - bounds.top);
     icon.uFlags = NIF_ICON | NIF_TIP | NIF_SHOWTIP | NIF_MESSAGE;
-    icon.hIcon = mouseIcon(size, shell.white, shell.grips, shell.percent, shell.wired, shell.charging);
+    icon.hIcon = shell.number && shell.percent >= 0 ? numberIcon(size, shell.percent, shell.charging) : NULL;
+    if (!icon.hIcon)
+        icon.hIcon = mouseIcon(size);
     StringCchPrintfW(icon.szTip, ARRAYSIZE(icon.szTip), L"%s\n%s", shell.summary, shell.detail);
     SetWindowTextW(shell.window, icon.szTip);
     BOOL ok = Shell_NotifyIconW(add ? NIM_ADD : NIM_MODIFY, &icon);
@@ -71,6 +74,7 @@ void drawIcon(BOOL add) {
     else KillTimer(shell.window, RetryIcon);
     if (icon.hIcon) DestroyIcon(icon.hIcon);
     icon.hIcon = NULL;
+    updatePanel();
 }
 
 void tray_show(int percent, int wired, int charging, const char *status, int checked) {
@@ -84,6 +88,8 @@ void tray_show(int percent, int wired, int charging, const char *status, int che
     WCHAR stamp[24] = {0};
     if (checked) StringCchPrintfW(stamp, ARRAYSIZE(stamp), L"%02d:%02d:%02d",
                                  time.wHour, time.wMinute, time.wSecond);
+    StringCchCopyW(shell.stamp, ARRAYSIZE(shell.stamp), stamp);
+    StringCchCopyW(shell.model, ARRAYSIZE(shell.model), percent >= 0 ? text : L"ViperBar");
     if (percent >= 0) {
         StringCchPrintfW(shell.summary, ARRAYSIZE(shell.summary), L"%s    %d%%", text, percent);
         StringCchPrintfW(shell.detail, ARRAYSIZE(shell.detail), L"%s   \x00B7   %s   \x00B7   %s",
@@ -130,13 +136,14 @@ static LRESULT CALLBACK windowProc(HWND window, UINT msg, WPARAM w, LPARAM l) {
             if (LOWORD(l) == NIN_SELECT || LOWORD(l) == NIN_KEYSELECT || LOWORD(l) == WM_CONTEXTMENU) {
                 POINT point = {GET_X_LPARAM(w), GET_Y_LPARAM(w)};
                 if (point.x == -1 && point.y == -1) GetCursorPos(&point);
-                showMenu(point);
+                showMenu(point, LOWORD(l) == WM_CONTEXTMENU, LOWORD(l) == NIN_KEYSELECT);
             }
             return 0;
         case Complete:
             if (thread) {
                 joinRead();
                 sendEvent(TrayComplete, 0);
+                updatePanel();
             }
             return 0;
         case WM_TIMER:
@@ -187,6 +194,7 @@ int tray_run(const char *version, TrayCallback handler, void *context) {
         shell.window = CreateWindowW(cls.lpszClassName, L"ViperBar", WS_POPUP, 0, 0, 0, 0,
                                      NULL, NULL, cls.hInstance, NULL);
     if (!shell.window) { CloseHandle(instance); return 1; }
+    if (!startGraphics()) { DestroyWindow(shell.window); CloseHandle(instance); return 1; }
     taskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     icon.cbSize = sizeof(icon);
     icon.hWnd = shell.window;
@@ -207,9 +215,11 @@ int tray_run(const char *version, TrayCallback handler, void *context) {
     sendEvent(TrayStart, 0);
     MSG message;
     while (GetMessageW(&message, NULL, 0, 0) > 0) {
+        if (panelKey(&message)) continue;
         TranslateMessage(&message);
         DispatchMessageW(&message);
     }
+    closePanel();
     tray_timer(0);
     if (usb) UnregisterDeviceNotification(usb);
     if (display) UnregisterPowerSettingNotification(display);
@@ -219,6 +229,7 @@ int tray_run(const char *version, TrayCallback handler, void *context) {
     joinRead();
     RemovePropW(shell.window, L"ViperBar.Reads");
     DestroyWindow(shell.window);
+    stopGraphics();
     CloseHandle(instance);
     return 0;
 }

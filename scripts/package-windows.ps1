@@ -33,7 +33,7 @@ function Copy-ViperBinary($source) {
 
 Copy-ViperBinary "$bin/ViperBar.exe"
 Copy-ViperBinary "$bin/viper-battery.exe"
-Copy-Item LICENSE,docs/windows.md $stage
+Copy-Item LICENSE,docs/windows.md,docs/windows-panel.png $stage
 git rev-parse HEAD | Set-Content "$stage/REVISION" -Encoding ascii
 if ($LASTEXITCODE) { throw 'Missing source revision' }
 

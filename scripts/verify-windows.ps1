@@ -21,6 +21,8 @@ public class ViperTest {
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hwnd,StringBuilder text,int max);
     [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern uint RegisterWindowMessage(string name);
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr wp,IntPtr lp);
+    [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr hwnd,int id);
+    [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
 }
 "@
@@ -32,6 +34,53 @@ function Get-TrayText {
 }
 function Send-TrayEvent($message, $value = 0) {
     if (![ViperTest]::PostMessage($window, $message, $value, 0)) { throw 'Could not deliver test event' }
+}
+function Wait-ViperPanel([string]$title) {
+    for ($i = 0; $i -lt 80; $i++) {
+        $panel = [ViperTest]::FindWindow('ViperBar.Panel', [NullString]::Value)
+        if ($panel -eq [IntPtr]::Zero) {
+            if (!$title) { return }
+        } elseif ($title -and [ViperTest]::IsWindowVisible($panel)) {
+            $processId = [uint32]0
+            [void][ViperTest]::GetWindowThreadProcessId($panel, [ref]$processId)
+            if ($processId -ne $tray.Id) { throw 'Unexpected panel process' }
+            $text = [Text.StringBuilder]::new(300)
+            [void][ViperTest]::GetWindowText($panel, $text, 300)
+            if ($text.ToString().StartsWith($title)) { return $panel }
+        }
+        Start-Sleep -Milliseconds 50
+    }
+    throw "Panel did not reach expected state '$title'"
+}
+function Test-ViperPanel {
+    $reads = Get-TrayReads
+    $homeTitle = (Get-TrayText).Split("`n")[0]
+    foreach ($event in 'Escape','Second click','Deactivate') {
+        Start-Sleep -Milliseconds 250  # Ignore the prior dismissal's double-click interval.
+        $select = if ($event -eq 'Escape') { 0x10401 } else { 0x10400 } # NIN_KEYSELECT or NIN_SELECT
+        $point = (300 -shl 16) + 400
+        if (![ViperTest]::PostMessage($window, 0x8001, $point, $select)) { throw 'Tray click failed' }
+        $panel = Wait-ViperPanel $homeTitle
+        switch ($event) {
+            'Escape' {
+                foreach ($id in 10,7) {
+                    $button = [ViperTest]::GetDlgItem($panel, $id)
+                    if (!$button.ToInt64()) { throw "Missing button $id" }
+                    [void][ViperTest]::PostMessage($button, 0xF5, 0, 0) # BM_CLICK
+                    $expected = if ($id -eq 10) { 'ViperBar settings' } else { 'About ViperBar' }
+                    $null = Wait-ViperPanel $expected
+                    [void][ViperTest]::PostMessage($panel, 0x100, 8, 0) # Backspace
+                    $null = Wait-ViperPanel $homeTitle
+                }
+                [void][ViperTest]::PostMessage($panel, 0x100, 27, 0)
+            }
+            'Second click' { [void][ViperTest]::PostMessage($window, 0x8001, $point, $select) }
+            'Deactivate' { [void][ViperTest]::PostMessage($panel, 6, 0, 0) } # WA_INACTIVE
+        }
+        Wait-ViperPanel ''
+    }
+    if ((Get-TrayReads) -ne $reads) { throw 'Opening the panel triggered a read' }
+    Write-Output 'Verified cached panel, Settings, About, Backspace, Escape, second click and deactivation.'
 }
 if ([ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value) -ne [IntPtr]::Zero) {
     throw 'Exit the existing tray app before verification'
@@ -61,6 +110,7 @@ try {
     }
     $second = Start-Process ./ViperBar.exe -WindowStyle Hidden -PassThru
     if (!$second.WaitForExit(3000) -or $second.ExitCode) { throw 'Second instance did not exit' }
+    Test-ViperPanel
     Send-TrayEvent ([ViperTest]::RegisterWindowMessage('TaskbarCreated'))
     Send-TrayEvent 0x218 4    # PBT_APMSUSPEND
     Send-TrayEvent 0x2B1 7   # WTS_SESSION_LOCK

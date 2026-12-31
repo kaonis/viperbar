@@ -34,7 +34,13 @@ Keep the DLLs beside the two programs. [CLI options and exit codes](https://gith
 
 ## Make it yours
 
-Check the hidden icons under **^**. Click the mouse or press **Win+B**, use the arrow keys and press Enter. The menu shows the last level, connection, charging state and local check time. Click again, click outside or press Escape to dismiss. **Refresh Now** requests a reading.
+Check the hidden icons under **^**. Click the mouse or press **Win+B**, use the arrow keys and press Enter. The panel shows the last level, connection, charging state and local check time. Click again, click outside or press Escape to dismiss. **Refresh Now** or F5 requests a reading.
+
+![Windows panel and Settings with sign-in enabled, plus the two tray options at three sizes](windows-panel.png)
+
+The tray shows the Viper by default. In **Settings**, choose **Show number instead of mouse** for digits in the same slot. The tooltip and panel include the percent sign. When a reading is unavailable, the mouse replaces the number.
+
+Use Tab or the arrow keys to move, Enter or Space to select and Backspace to return. Right-click for the classic menu. It also opens automatically in high contrast or when the panel cannot fit on screen.
 
 In **Settings**, choose a black or white shell and grip tapes. **Start at sign-in** and **Low battery alerts** are opt-in. Pick a threshold from 10% to 30%. Charging or recovering five points above it rearms the alert. Windows notification settings can silence alerts.
 
@@ -56,7 +62,7 @@ Checks default to 10 minutes on battery or full, 3 while charging. The 5 and 30 
 | Both visible at once | Simulated wired priority and receiver fallback. Simultaneous enumeration still needs a hardware check. |
 | Receiver without an active link | Observed a wake prompt during switching. Deliberate mouse sleep and wake still need confirmation. |
 | USB switch to another computer and back | Physical disconnect returned CLI exit 2 with empty stdout. Tray text changed from 62% to a connection prompt and back to 62% with a new timestamp. One check per transition. |
-| Second click, Escape and outside click | User tested tray dismissal on x64. Keyboard navigation and a real Explorer restart need a manual check. |
+| Tray controls | Manual x64 checks of the classic menu. Automated panel tests cover cached data, Settings, About, Backspace, Escape, second click and simulated loss of focus. Full keyboard navigation and a real Explorer restart still need a manual check. |
 | Suspend, resume, session changes, stale reads | Automated events and Swift tests. Physical PC sleep and wake remain open. |
 | ARM64 | Native CI and package checks only. Physical mouse testing remains open. |
 

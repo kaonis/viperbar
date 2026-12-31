@@ -17,6 +17,7 @@ void saveValue(const WCHAR *name, DWORD value) {
 void loadSettings(void) {
     shell.white = setting(L"White", 0) == 1;
     shell.grips = setting(L"Grips", 0) == 1;
+    shell.number = setting(L"Number", 0) == 1;
     shell.options.alerts = setting(L"Alerts", 0) == 1;
     shell.options.latched = setting(L"Latched", 0) == 1;
     DWORD pace = setting(L"Pace", 10), threshold = setting(L"Threshold", 20);
@@ -28,7 +29,7 @@ void loadSettings(void) {
 }
 
 // Do not replace or remove another installation's login entry.
-static int startup(void) {
+int startup(void) {
     WCHAR value[ARRAYSIZE(command)];
     DWORD bytes = sizeof(value);
     if (!command[0]) return -1;
@@ -37,14 +38,13 @@ static int startup(void) {
     return result == ERROR_SUCCESS && !_wcsicmp(value, command) ? 1 : -1;
 }
 
-enum { Refresh = 1, Black, White, Grips, Launch, Alerts, About, ExitApp, Pace = 100, Threshold = 200 };
-
-static void choose(UINT id) {
+void choose(UINT id) {
     TrayOptions *options = &shell.options;
     switch (id) {
         case Refresh: sendEvent(TrayRefresh, 0); return;
         case White: case Black: saveValue(L"White", shell.white = id == White); break;
         case Grips: saveValue(L"Grips", shell.grips = !shell.grips); break;
+        case Number: saveValue(L"Number", shell.number = !shell.number); break;
         case Alerts:
             saveValue(L"Alerts", options->alerts = !options->alerts);
             if (!options->alerts) saveValue(L"Latched", options->latched = 0);
@@ -87,6 +87,7 @@ static HMENU settings(void) {
     option(menu, Black, L"&Black shell", !shell.white);
     option(menu, White, L"&White shell", shell.white);
     option(menu, Grips, L"Show &grip tapes", shell.grips);
+    option(menu, Number, L"Show &number instead of mouse", shell.number);
     AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
     const int intervals[] = {5, 10, 30};
     WCHAR label[32];
@@ -106,10 +107,11 @@ static HMENU settings(void) {
     return menu;
 }
 
-void showMenu(POINT anchor) {
+void showMenu(POINT anchor, BOOL classic, BOOL keyboard) {
     int action = sendEvent(TrayClick, 0);
-    if (action < 0) EndMenu();
+    if (action < 0) { closePanel(); EndMenu(); }
     if (action != 1) return;
+    if (!classic && showPanel(anchor, keyboard)) return;
     HMENU menu = CreatePopupMenu();
     AppendMenuW(menu, MF_DISABLED, 0, shell.summary);
     if (shell.detail[0]) AppendMenuW(menu, MF_DISABLED, 0, shell.detail);
