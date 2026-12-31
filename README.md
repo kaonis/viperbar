@@ -16,8 +16,12 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
 
 <p align="center">
   <a href="https://github.com/kaonis/viperbar/releases/latest/download/ViperBar-universal.zip"><strong>Download the Mac app ↓</strong></a>
+  · <a href="https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-x64-1.1.0-beta.1.exe"><strong>Download for Windows ↓</strong></a> (x64 beta)
+</p>
+
+<p align="center">
+  <a href="docs/windows.md">Windows ARM64, portable ZIPs &amp; setup</a>
   · <a href="https://github.com/kaonis/viperbar/releases/latest/download/viper-battery-universal.zip">Mac CLI ↓</a>
-  · <a href="docs/windows.md">Windows installer &amp; ZIP (preview)</a>
   · <a href="docs/linux.md">Linux &amp; SteamOS preview</a>
   · <a href="#bring-your-mouse">Add a mouse</a>
   · <a href="#support-the-project">Sponsor</a>
@@ -27,7 +31,7 @@ See your Razer Viper V4 Pro’s battery and charging status in the Mac menu bar 
 
 ## Get playing
 
-1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — [Grab the preview](docs/windows.md) and run **ViperBar Setup** or go portable with the ZIP.
+1. **Mac** — Unzip the app and move **ViperBar** to **Applications**. **Windows** — Run **ViperBar Setup** or [go portable](docs/windows.md). The [Windows beta](https://github.com/kaonis/viperbar/releases/tag/v1.1.0-beta.1) is unsigned.
 2. Plug in your cable or HyperSpeed receiver and click the mouse icon for the last reading. On Windows, either mouse button opens the panel.
 3. Match your setup in **Settings**. Pick a black or white shell, add grip tape or turn on low battery alerts. On Windows, you can swap the tray mouse for the battery number.
 

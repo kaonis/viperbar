@@ -45,7 +45,10 @@ foreach ($optIn in $false, $true) {
         if ((Get-ViperStartup) -ne ('"' + $app + '"')) { throw 'Incorrect sign-in command' }
     } elseif (Get-ViperStartup) { throw 'Sign-in enabled by default' }
     $version = & "$root/viper-battery.exe" --version
-    if ($LASTEXITCODE -or !($version -match '^viper-battery ')) { throw 'Installed CLI failed' }
+    if ($LASTEXITCODE -or !$info.DisplayVersion -or $version -ne "viper-battery $($info.DisplayVersion)" -or
+        (Get-Item $setup).VersionInfo.ProductVersion -ne $info.DisplayVersion) {
+        throw 'Setup, installed app and CLI versions must agree'
+    }
     Invoke-ViperSetup $setup '/S' 4  # An existing installation must be left alone.
     if ($optIn) { Set-Content "$root/user-note.txt" 'keep' }
     Invoke-ViperSetup "$root/Uninstall.exe" '/S'
