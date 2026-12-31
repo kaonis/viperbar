@@ -10,6 +10,8 @@ public enum MouseDevice {
     public static func read() -> Result<Battery, ReadError> {
         #if os(macOS)
             return read(using: MacUSB())
+        #elseif os(Windows)
+            return WindowsUSB.read()
         #elseif os(Linux)
             do {
                 return read(using: try LinuxUSB())

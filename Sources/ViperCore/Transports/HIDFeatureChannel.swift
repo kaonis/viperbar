@@ -1,5 +1,7 @@
 #if canImport(Musl)
     import Musl
+#elseif os(Windows)
+    import WindowsHID
 #else
     import Foundation
 #endif
@@ -25,6 +27,8 @@ struct HIDFeatureChannel: FeatureChannel {
         if delayMS > 0 {
             #if canImport(Musl)
                 guard usleep(UInt32(delayMS) * 1000) == 0 else { throw .unavailable }
+            #elseif os(Windows)
+                viper_delay(delayMS)
             #else
                 Thread.sleep(forTimeInterval: Double(delayMS) / 1000)
             #endif

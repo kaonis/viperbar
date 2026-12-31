@@ -27,6 +27,14 @@ Identifiers are hexadecimal. [MouseDevice](../Sources/ViperCore/Device.swift) tr
 
 [HIDFeatureChannel](../Sources/ViperCore/Transports/HIDFeatureChannel.swift) adapts feature APIs with an explicit report-ID byte. The USB hidraw buffer for this model is 91 bytes. Byte zero holds the zero report ID. The remaining 90 bytes are the driver payload. The [Linux usbhid driver](https://github.com/torvalds/linux/blob/master/drivers/hid/usbhid/hid-core.c) counts the ID in the return length on both transfers. Reject a short read, a short write or a changed report ID. Other ports with the same framing can implement `HIDDevice` and reuse [the tests](../Tests/ViperCoreTests/HIDFeatureTests.swift).
 
+### Windows
+
+[WindowsUSB](../Sources/ViperCore/Transports/WindowsUSB.swift) reuses the same channel and catalog. The [Win32 bridge](../Sources/WindowsHID/WindowsHID.c) enumerates present HID interfaces with SetupAPI. The USB parent instance, open handle attributes, top-level collection and unnumbered feature value must agree. The measured feature-only Consumer Control collection has usage 000C/0001 and a single FF00/0002 value of 90 eight-bit elements. Both devices accepted shared opens with desired access zero. A successful HidD Boolean maps to 91 only under this contract.
+
+A thread owns the named mutex across both queries, including delays and retries. The caller waits up to 3.5 seconds including at most one second for the mutex. After a timeout, cancellation is advisory. The worker retains its sample, buffers, mutex and handle through completion. Later opens cannot interleave with a stalled sample.
+
+The Windows tray uses a hidden top-level window for HID interface announcements, power, session and Explorer messages. A path hint only triggers a fresh scan. [WindowsMonitor](../Sources/ViperCore/WindowsMonitor.swift) invalidates stale samples and resets a one-second settling timer. It shares the Mac refresh, read and alert policies. Menu opening uses the cached result. See the [Windows test matrix](windows.md#test-matrix).
+
 ### Shared protocol
 
 [RazerBattery.swift](../Sources/ViperCore/Drivers/RazerBattery.swift) defines two 90-byte queries, battery level (07/80) and charging (07/84). A worker waits 60 ms after each request to allow the radio to settle. Replies must match the transaction, command, status, payload length and checksum. The decoder retries a busy report once and interprets a link timeout separately. It rounds the device’s 0–255 reading to a percentage. Failed power reads preserve a valid level and disable alert decisions for that sample.
