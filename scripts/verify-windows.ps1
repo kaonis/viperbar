@@ -4,6 +4,7 @@ $ErrorActionPreference = 'Stop'
 $arch = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
 $name = "ViperBar-windows-$arch-preview.zip"
 $zip = Join-Path $Directory $name
+$setup = (Resolve-Path "$Directory/ViperBar-Setup-$arch-preview.exe").Path
 if ((Get-Content "$Directory/SHA256SUMS" -Raw).Trim() -ne "$((Get-FileHash $zip).Hash)  $name") {
     throw 'Archive checksum mismatch'
 }
@@ -115,6 +116,7 @@ try {
     }
     $version = & ./viper-battery.exe --version
     if ($LASTEXITCODE -or !($version -match '^viper-battery ')) { throw 'Packaged version failed' }
+    & "$PSScriptRoot/test-signing-inputs.ps1" -Payload $bin -Installer $setup -Version ($version -replace '^viper-battery ', '')
     $tray = Start-Process ./ViperBar.exe -WindowStyle Hidden -PassThru
     for ($i = 0; $i -lt 50; $i++) {
         $window = [ViperTest]::FindWindow('ViperBar.Tray', [NullString]::Value)

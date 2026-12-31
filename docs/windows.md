@@ -11,7 +11,9 @@ Choose your processor under **Settings → System → About → System type**.
 | Intel or AMD (x64) | [Download Setup ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-x64-1.1.0-beta.1.exe) | [Download ZIP ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-windows-x64-1.1.0-beta.1.zip) |
 | Windows on Arm (ARM64) | [Download Setup ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-Setup-arm64-1.1.0-beta.1.exe) | [Download ZIP ↓](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/ViperBar-windows-arm64-1.1.0-beta.1.zip) |
 
-This beta is unsigned. Windows may show a SmartScreen warning. Compare the SHA-256 from PowerShell with the entry for your file in [SHA256SUMS](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/SHA256SUMS). Stop if they differ. The checksum verifies file integrity, not the publisher's identity.
+This beta is unsigned. Windows may show a SmartScreen warning. We are applying to the SignPath Foundation for future releases. See our [Code signing policy](https://github.com/kaonis/viperbar/blob/main/docs/code-signing.md).
+
+Compare the SHA-256 from PowerShell with the entry for your file in [SHA256SUMS](https://github.com/kaonis/viperbar/releases/download/v1.1.0-beta.1/SHA256SUMS). Stop if they differ. The checksum verifies file integrity, not the publisher's identity.
 
 ```powershell
 # In the download folder, substitute your file name if you chose ARM64 or the ZIP.

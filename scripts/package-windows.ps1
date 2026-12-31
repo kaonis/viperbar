@@ -1,7 +1,20 @@
 # Package only release products and their recursive runtime imports.
 $ErrorActionPreference = 'Stop'
 Set-Location "$PSScriptRoot/.."
-swift build -c release
+# Embed VERSIONINFO before signing. Both executable products share this resource.
+$work = New-Item -ItemType Directory -Force -Path ".build/version-$([guid]::NewGuid())"
+$source = Get-Content Sources/ViperCore/Version.swift -Raw
+if ($source -notmatch 'static let current = "((\d+\.\d+\.\d+)(?:-beta\.(\d+))?)"') {
+    throw 'Missing Windows version'
+}
+$version = $Matches[1]
+$fileVersion = $Matches[2] + '.' + [int]$Matches[3]
+$template = Get-Content packaging/windows/ViperBar.rc.in -Raw
+$template.Replace('@NUMBERS@', $fileVersion.Replace('.', ',')).Replace('@FILE_VERSION@', $fileVersion).Replace(
+    '@VERSION@', $version) | Set-Content "$work/ViperBar.rc" -Encoding ascii
+llvm-rc /no-preprocess /FO "$work/ViperBar.res" "$work/ViperBar.rc"
+if ($LASTEXITCODE) { throw 'Could not compile Windows version metadata' }
+swift build -c release -Xlinker "$work/ViperBar.res"
 if ($LASTEXITCODE) { throw 'Release build failed' }
 $bin = swift build -c release --show-bin-path
 $target = swift -print-target-info | ConvertFrom-Json

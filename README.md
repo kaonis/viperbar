@@ -45,6 +45,8 @@ ViperBar checks every **10 minutes**, or every **3 minutes** while charging. Ene
 
 Readings stay on your computer. No Synapse, account or telemetry required. Your DPI and polling rate stay exactly where you set them.
 
+[Code signing policy](docs/code-signing.md) · [Privacy policy](docs/code-signing.md#privacy-policy)
+
 ## Bring your mouse
 
 The Viper V4 Pro is our first supported mouse. Got another Razer or a different wireless mouse? [Tell us what’s on your desk](https://github.com/kaonis/viperbar/issues/new?template=mouse.yml). You can help by testing a build, even if you’ve never written Swift.

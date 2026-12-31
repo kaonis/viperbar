@@ -32,6 +32,8 @@ Report issues with the build version, operating system, CPU architecture and con
 
 ## Release checklist
 
+Follow the [code signing policy](docs/code-signing.md) and [Windows signing checklist](packaging/windows/signpath/README.md). Link the policy from Windows release notes and state whether the published files are signed.
+
 Contributions to ViperBar are under GPL-3.0-only. Preserve third-party notices. Build distribution packages from a clean Git checkout so the bundled `ViperBar-source.zip` matches the binaries. The archive is generated from HEAD. To repackage from an extracted source archive, initialize Git and commit the source tree first.
 
 Update `Sources/ViperCore/Version.swift` and the changelog. Run the tests and both scripts on the reviewed commit. Verify the app bundle and executable locally. Tag the merged commit, attach both ZIPs and `SHA256SUMS` to one release, and verify fresh downloads against the checksums. State the signing and notarization status in the release notes.
