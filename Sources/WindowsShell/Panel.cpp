@@ -3,7 +3,6 @@
 #include "Glyph.h"
 #include <dwmapi.h>
 #include <commctrl.h>
-#include <initializer_list>
 
 using namespace Gdiplus;
 
@@ -111,7 +110,8 @@ void mouse(Graphics &g, float x, float y, float zoom) {
     Pen tread(color(0x1A1D20),1);
     for (int i=17; i<36; i+=3) g.DrawLine(&tread,36,i,44,i);
     if (shell.grips) {
-        for (int left : {11,51}) {
+        constexpr int edges[] = {11,51};
+        for (int left : edges) {
             roundBox(g,float(left),11,18,33,7,color(0x171C1F));
             Pen tape(color(0x444B50),1.2f);
             for (int i=19; i<42; i+=6) g.DrawLine(&tape,left+3,i,left+15,i-4);

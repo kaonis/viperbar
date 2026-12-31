@@ -1,5 +1,4 @@
 #include "Glyph.h"
-#include <initializer_list>
 
 using namespace Gdiplus;
 
@@ -52,11 +51,13 @@ void viperGlyph(Graphics &g, const Shell &s) {
     if (s.grips) {
         SolidBrush black(Color(0xFF121212));
         Pen texture(Color(0xFF909090),.45f);
-        for (float x : {3.25f,9.3f}) {
+        constexpr float columns[] = {3.25f,9.3f};
+        constexpr float ridges[] = {3.9f,5.25f,6.6f};
+        for (float x : columns) {
             GraphicsPath tape;
             capsule(tape,x,2.55f,2.45f,5.4f);
             g.FillPath(&black,&tape);
-            for (float y : {3.9f,5.25f,6.6f}) g.DrawLine(&texture,x+.45f,y,x+2,y-.65f);
+            for (float y : ridges) g.DrawLine(&texture,x+.45f,y,x+2,y-.65f);
         }
     }
     ink.SetWidth(.65f);
@@ -93,7 +94,8 @@ void viperGlyph(Graphics &g, const Shell &s) {
         g.DrawLine(&badge,17,6,17,10);
     } else {
         badge.SetWidth(1.25f);
-        for (float r : {2.4f,5.f}) g.DrawArc(&badge,13.6f-r,5.4f-r,2*r,2*r,-44.f,80.f);
+        constexpr float radii[] = {2.4f,5.f};
+        for (float r : radii) g.DrawArc(&badge,13.6f-r,5.4f-r,2*r,2*r,-44.f,80.f);
     }
 }
 
