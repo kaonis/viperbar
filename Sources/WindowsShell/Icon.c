@@ -1,38 +1,27 @@
-#include <windows.h>
-#include <math.h>
-#include <stdint.h>
+#include "Shell.h"
 
-// Render at the taskbar's pixel size. A two-tone rim works on light and dark
-// desktops. The badge changes shape for charge, low and unavailable states.
-static DWORD pixel(double x, double y, int white, int grips, int percent, int wired, int charging) {
-    double dx = fabs(x - 8), dy = fabs(y - 10);
-    DWORD dark = 0x17191E, light = 0xF5F7FA, ink = white ? dark : light;
-    DWORD body = white ? light : dark;
-    double distance = pow(dx / 6.2, 2.5) + pow(dy / 8.6, 2.5);
-    DWORD color = 0;
-    if (distance < 1.15) color = ink;
-    if (distance < .70) {
-        color = body;
-        if ((dx < .55 && y < 10) || (dx < 1.25 && y > 4 && y < 8)) color = ink;
-        if (grips && dx > 2.1 && dx < 4.45 && y > 4 && y < 9)
-            color = fmod(y + dx * .5, 2.2) < .75 ? 0x90969B : 0x07080A;
-    }
-    double u = x - 15, v = y - 14.5;
-    double radius = u*u + v*v;
-    if (radius < 27) color = dark;
-    if (radius < 18) {
-        int low = percent <= 20 && charging == 0;
-        color = percent < 0 ? 0xA1A7B0 : charging == 1 || percent == 100 ? 0x31E997 :
-                low ? 0xFF9A37 : wired ? 0xC393FF : 0x4DBBFF;
-        if (percent < 0 && fabs(v) < .82 && fabs(u) < 2.6) color = dark;
-        else if (charging == 1 && fabs(u + .58*v) < 1.2 && fabs(v) < 3.2 &&
-                 (v < 0 ? u < 1.5 : u > -1.5)) color = dark;
-        else if (low && fabs(u) < .88 && (v < .5 || v > 1.45) && fabs(v) < 3) color = dark;
-    }
-    return color;
+int lightTheme(const WCHAR *name) {
+    DWORD value = 0, bytes = sizeof(value);
+    RegGetValueW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+                 name, RRF_RT_REG_DWORD, NULL, &value, &bytes);
+    return value != 0;
 }
 
-HICON mouseIcon(int size, int white, int grips, int percent, int wired, int charging) {
+static HICON finishIcon(HBITMAP image, int size) {
+    HBITMAP mask = CreateBitmap(size, size, 1, 1, NULL);
+    ICONINFO icon = {TRUE, 0, 0, mask, image};
+    HICON result = mask ? CreateIconIndirect(&icon) : NULL;
+    if (mask) DeleteObject(mask);
+    DeleteObject(image);
+    return result;
+}
+
+// Use one slot. Fit every digit, including 100, and keep the percent sign
+// in the tooltip. Convert GDI grayscale coverage into premultiplied alpha.
+HICON numberIcon(int size, int percent, int charging) {
+    if (size < 12 || percent < 0 || percent > 100) return NULL;
+    WCHAR digits[4];
+    StringCchPrintfW(digits, ARRAYSIZE(digits), L"%d", percent);
     BITMAPINFO info = {0};
     info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
     info.bmiHeader.biWidth = size;
@@ -42,24 +31,42 @@ HICON mouseIcon(int size, int white, int grips, int percent, int wired, int char
     DWORD *bits;
     HBITMAP image = CreateDIBSection(NULL, &info, DIB_RGB_COLORS, (void **)&bits, NULL, 0);
     if (!image) return NULL;
-    for (int y = 0; y < size; ++y) {
-        for (int x = 0; x < size; ++x) {
-            unsigned r = 0, g = 0, b = 0, a = 0;
-            for (int i = 0; i < 16; ++i) {
-                DWORD c = pixel((x + (i % 4 + .5) / 4) * 20 / size, (y + (i / 4 + .5) / 4) * 20 / size,
-                                white, grips, percent, wired, charging);
-                r += c >> 16;
-                g += (c >> 8) & 255;
-                b += c & 255;
-                if (c) a += 255;
-            }
-            bits[y*size+x] = (a/16 << 24) | (r/16 << 16) | (g/16 << 8) | b/16;
-        }
+    ZeroMemory(bits, size * size * sizeof(DWORD));
+    HDC dc = CreateCompatibleDC(NULL);
+    if (!dc) { DeleteObject(image); return NULL; }
+    HGDIOBJ bitmap = SelectObject(dc, image);
+    SetTextColor(dc, RGB(255,255,255));
+    SetBkMode(dc, TRANSPARENT);
+    RECT rect = {0, 0, size, size};
+    for (int h = size; h >= size/2; --h) {
+        int width = percent == 100 ? (h * 32 / 100) : 0;
+        HFONT font = CreateFontW(-h, width, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                                 DEFAULT_PITCH, L"Segoe UI");
+        if (!font) break;
+        HGDIOBJ oldFont = SelectObject(dc, font);
+        SIZE extent = {0};
+        GetTextExtentPoint32W(dc, digits, (int)wcslen(digits), &extent);
+        BOOL fits = extent.cx <= size;
+        if (fits) DrawTextW(dc, digits, -1, &rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        SelectObject(dc, oldFont);
+        DeleteObject(font);
+        if (fits) break;
     }
-    HBITMAP mask = CreateBitmap(size, size, 1, 1, NULL);
-    ICONINFO icon = {TRUE, 0, 0, mask, image};
-    HICON result = mask ? CreateIconIndirect(&icon) : NULL;
-    if (mask) DeleteObject(mask);
-    DeleteObject(image);
-    return result;
+    SelectObject(dc, bitmap);
+    DeleteDC(dc);
+    GdiFlush();
+    int light = lightTheme(L"SystemUsesLightTheme");
+    DWORD ink = light ? 0x141920 : 0xFFFFFF;
+    if (charging == 1) ink = light ? 0x00715B : 0x60F0BD;
+    if (charging == 0 && percent <= 20) ink = light ? 0xA13F07 : 0xFFAB64;
+    unsigned coverage = 0;
+    for (int i = 0; i < size * size; ++i) {
+        unsigned a = bits[i] & 255;
+        coverage += a;
+        bits[i] = (a << 24) | (((ink >> 16) * a / 255) << 16) |
+                  ((((ink >> 8) & 255) * a / 255) << 8) | ((ink & 255) * a / 255);
+    }
+    if (!coverage) { DeleteObject(image); return NULL; }
+    return finishIcon(image, size);
 }

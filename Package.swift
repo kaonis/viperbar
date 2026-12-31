@@ -34,7 +34,7 @@ let package = Package(
         .target(
             name: "WindowsShell",
             linkerSettings: windowsLibraries(
-                "hid", "shell32", "user32", "gdi32", "advapi32", "wtsapi32", "uuid")))
+                "hid", "shell32", "user32", "gdi32", "gdiplus", "dwmapi", "comctl32", "advapi32", "wtsapi32", "uuid")))
     package.products.append(.executable(name: "ViperBar", targets: ["ViperTray"]))
     package.targets.append(
         .executableTarget(
