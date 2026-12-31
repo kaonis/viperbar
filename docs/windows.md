@@ -1,11 +1,25 @@
 # ViperBar for Windows · preview
 
-Check the Viper V4 Pro from the system tray or PowerShell. Use the same folder for both. The preview is unsigned. No installer, service, driver, Synapse or separate Swift installation is required.
+Check the Viper V4 Pro from the system tray or PowerShell. Each unsigned preview includes a per-user installer and a portable ZIP. Both include the Swift runtime. No service, driver or Synapse installation is required.
 
 ## Download and run
 
 1. Sign in to GitHub. Open [Windows preview builds](https://github.com/kaonis/viperbar/actions/workflows/windows.yml?query=branch%3Amain) and choose a successful **main** run. Download **ViperBar-windows-x64-preview** for Intel or AMD, or **ViperBar-windows-arm64-preview** for Windows on Arm. Check **Settings → System → About → System type** if unsure. Artifacts expire after 14 days.
-2. Extract GitHub’s outer ZIP. In that folder, open PowerShell and run the following. Stop if the hash differs. A checksum checks the download against the included file. It does not authenticate the publisher.
+2. Extract GitHub’s outer ZIP. Pick **Setup** or **Portable** below. In the extracted folder, use PowerShell to check the file you chose. Stop if the hash differs. A checksum checks the download against the included file. It does not authenticate the publisher.
+
+### Setup
+
+Exit any running copy first. If you used a portable copy, turn off its **Start at sign-in** before exiting. To update an installed preview, uninstall the old one first.
+
+```powershell
+$hash, $name = (Get-Content .\SETUP-SHA256SUMS -Raw).Trim() -split '\s+', 2
+if ((Get-FileHash -LiteralPath $name).Hash -ne $hash) { throw 'Checksum mismatch' }
+Start-Process -FilePath ".\$name" -Wait
+```
+
+Setup puts both programs in `%LOCALAPPDATA%\Programs\ViperBar` and adds **ViperBar** to Start. Choose **Start ViperBar at sign-in** if you want it to open automatically. The optional GitHub Sponsors and Ko-fi links on the last page open only when clicked.
+
+### Portable
 
 ```powershell
 $hash, $name = (Get-Content .\SHA256SUMS -Raw).Trim() -split '\s+', 2
@@ -16,11 +30,13 @@ Set-Location .\ViperBar
 .\ViperBar.exe
 ```
 
-3. Keep the DLLs beside the two programs. Check the hidden icons under **^**. Click the mouse or press **Win+B**, use the arrow keys and press Enter. The menu shows the last level, connection, charging state and local check time. Click again, click outside or press Escape to dismiss. **Refresh Now** requests a reading. [CLI options and exit codes](https://github.com/kaonis/viperbar/blob/main/docs/cli.md)
+Keep the DLLs beside the two programs. [CLI options and exit codes](https://github.com/kaonis/viperbar/blob/main/docs/cli.md)
 
 ## Make it yours
 
-In **Settings**, choose a black or white shell and grip tapes. **Start at sign-in** and **Low battery alerts** start off. Pick a threshold from 10% to 30%. Charging or recovering five points above it rearms the alert. Windows notification settings can silence alerts.
+Check the hidden icons under **^**. Click the mouse or press **Win+B**, use the arrow keys and press Enter. The menu shows the last level, connection, charging state and local check time. Click again, click outside or press Escape to dismiss. **Refresh Now** requests a reading.
+
+In **Settings**, choose a black or white shell and grip tapes. **Start at sign-in** and **Low battery alerts** are opt-in. Pick a threshold from 10% to 30%. Charging or recovering five points above it rearms the alert. Windows notification settings can silence alerts.
 
 Checks default to 10 minutes on battery or full, 3 while charging. The 5 and 30 minute options use 2 and 5 minutes while charging. Energy saver doubles intervals. The tray pauses on sleep, display off or session lock. With the receiver still present, failed checks retry after 1, 5, 15 and then 30 minutes. With both endpoints gone, polling stops. Switching back schedules a check after a second of quiet.
 
@@ -29,7 +45,8 @@ Checks default to 10 minutes on battery or full, 3 while charging. The 5 and 30 
 - **No reading?** Check USB routing and use a data cable. Wake the mouse and choose **Refresh Now**. The cable wins if both links work. An unknown charge state keeps a valid level.
 - **Busy or access denied?** Retry after a moment. Test a direct USB port as a regular user. Leave drivers, Synapse and security settings alone.
 - **Blocked or missing a DLL?** Check the architecture and extract the complete verified ZIP. If your PC blocks unsigned software, use a local build or ask your administrator.
-- **Remove or move** — Turn off **Start at sign-in**, choose **Exit**, then delete or move the folder. Preferences are stored under `HKEY_CURRENT_USER\Software\ViperBar`. Remove that key only if you want to reset them. The optional login value is `ViperBar` in the current user's Windows Run key.
+- **Installed with Setup?** Choose **Exit**, then **Settings → Apps → Installed apps → ViperBar (Windows preview) → Uninstall**. This removes its Start shortcut and matching sign-in entry. Preferences and unrelated files stay in place.
+- **Portable copy?** Turn off **Start at sign-in**, choose **Exit**, then delete or move the folder. Either version stores preferences under `HKEY_CURRENT_USER\Software\ViperBar`. Remove that key only if you want to reset them.
 
 ## Test matrix
 
@@ -47,6 +64,8 @@ For a [hardware report](https://github.com/kaonis/viperbar/issues/new?template=m
 
 ## Build from source
 
-Use [Swift for Windows](https://www.swift.org/install/windows/) with the matching Visual Studio C++ tools, Windows SDK and PowerShell 7. CI uses Swift 6.4.4. From the repository root, run `./scripts/test-windows.ps1` and `./scripts/package-windows.ps1`. The latter downloads pinned runtime notices and writes an archive and SHA-256 file under `dist/windows-<arch>`. On a fresh Windows host with no supported mouse attached, run `./scripts/verify-windows.ps1 <artifact-directory>` to test the extracted package with a system-only PATH.
+Use [Swift for Windows](https://www.swift.org/install/windows/) with the matching Visual Studio C++ tools, Windows SDK and PowerShell 7. CI uses Swift 6.4.4. From the repository root, run `./scripts/test-windows.ps1` and `./scripts/package-windows.ps1`. Packaging checks the pinned runtime notices and [NSIS](https://nsis.sourceforge.io/Download) 3.13 archive and writes the installer, ZIP and their SHA-256 files under `dist/windows-<arch>`.
+
+On a fresh Windows host with no supported mouse attached, run `./scripts/verify-windows.ps1 <artifact-directory>` to test the extracted package with a system-only PATH. Disposable CI runners also exercise both installer choices, compare every installed payload file with the ZIP and check removal.
 
 [Back to ViperBar](https://github.com/kaonis/viperbar)

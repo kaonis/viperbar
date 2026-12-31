@@ -51,3 +51,4 @@ $zip = "$dist/$name.zip"
 Compress-Archive -Path "$stage/*" -DestinationPath $zip -Force
 "$((Get-FileHash $zip).Hash.ToLowerInvariant())  $name.zip" | Set-Content "$dist/SHA256SUMS" -Encoding ascii
 Get-Content "$dist/SHA256SUMS"
+& "$PSScriptRoot/build-installer.ps1" -Arch $arch -Payload $stage -Destination $dist
